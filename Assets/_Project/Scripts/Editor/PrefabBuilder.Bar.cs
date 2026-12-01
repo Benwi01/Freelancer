@@ -226,7 +226,7 @@ namespace Freelancer.EditorTools
         /// <summary>
         /// A person for the scenery (guests, dancers, Lenny, mannequins): the modelled body from
         /// CharacterKit in the given outfit and skin, dark trousers, googly eyes and an optional hat.
-        /// Feet at the parent's origin, facing +z. Only the arms have pivots: with
+        /// Feet at the parent's origin, facing +z. Only the arms have pivots of their own: with
         /// <paramref name="armsForward"/> they reach for the shoulders of whoever's in front.
         /// </summary>
         public static NpcParts BuildNpc(Transform parent, Material outfit, Material skin, bool armsForward, int variant = AutoVariant)
@@ -255,17 +255,17 @@ namespace Freelancer.EditorTools
                 parts.StyleParts.Add(go);
                 parts.StyleMasks.Add(mask);
             }
-            const int allButDress = (1 << NpcStyle.Casual) | (1 << NpcStyle.Suit);
 
             var pieces = CharacterKit.Spawn(b, out var model);
+            var skins = CharacterKit.BindSkin(model, b, pivots);
+            skins[CharacterKit.Shirt].sharedMaterial = outfit; parts.Outfit.Add(skins[CharacterKit.Shirt]);
+            skins[CharacterKit.Skin].sharedMaterial = skin; parts.Skin.Add(skins[CharacterKit.Skin]);
+            skins[CharacterKit.Pants].sharedMaterial = pants;
             foreach (var (piece, bone) in CharacterKit.BoneOf)
             {
-                if (piece.StartsWith("Hair_") || !pieces.TryGetValue(piece, out var t)) continue;
-                var r = CharacterKit.Move(t, pivots[bone]);
-                if (CharacterKit.IsShirt(piece)) { r.sharedMaterial = outfit; parts.Outfit.Add(r); }
-                else if (CharacterKit.IsSkin(piece)) { r.sharedMaterial = skin; parts.Skin.Add(r); }
-                else if (CharacterKit.IsTrousers(piece)) r.sharedMaterial = pants;
-                if (CharacterKit.HiddenByDress(piece)) Style(t.gameObject, allButDress);
+                if (!pieces.TryGetValue(piece, out var t)) continue;
+                CharacterKit.Move(t, pivots[bone]);
+                if (CharacterKit.CasualOnly(piece)) Style(t.gameObject, 1 << NpcStyle.Casual);
             }
 
             // Hair styles, one group each (bald = none), painted in the hair colour.

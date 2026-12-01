@@ -14,34 +14,24 @@ namespace Freelancer.EditorTools
     {
         public const string ModelPath = SetupUtil.Root + "/Art/Props/Character.fbx";
 
-        /// <summary>Which bone each body piece rides on (player bones; NPCs use the same names for their pivots).</summary>
+        /// <summary>
+        /// The body itself is one smooth skinned mesh, split by colour into these renderers. Its
+        /// skeleton uses the game's bone names, so <see cref="BindSkin"/> can hang each model bone
+        /// under the matching ragdoll bone (or NPC pivot) and the skin follows it.
+        /// </summary>
+        public const string Shirt = "Body_Shirt", Skin = "Body_Skin", Pants = "Body_Pants";
+
+        /// <summary>Small rigid extras that ride on a bone (player bones; NPCs use the same names for their pivots).</summary>
         public static readonly Dictionary<string, string> BoneOf = new()
         {
-            ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips", ["BackPocketL"] = "hips", ["BackPocketR"] = "hips",
-            ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
-            ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head",
-            ["ShoulderL"] = "upperArmL", ["SleeveL"] = "upperArmL", ["CuffL"] = "upperArmL",
-            ["ShoulderR"] = "upperArmR", ["SleeveR"] = "upperArmR", ["CuffR"] = "upperArmR",
-            ["ForearmL"] = "lowerArmL", ["HandL"] = "lowerArmL",
-            ["ForearmR"] = "lowerArmR", ["HandR"] = "lowerArmR",
-            ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
-            ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
-            ["LacesL"] = "lowerLegL", ["ToeCapL"] = "lowerLegL",
-            ["ShinR"] = "lowerLegR", ["TrouserCuffR"] = "lowerLegR", ["ShoeR"] = "lowerLegR", ["SoleR"] = "lowerLegR",
-            ["LacesR"] = "lowerLegR", ["ToeCapR"] = "lowerLegR",
+            ["Buckle"] = "hips", ["LacesL"] = "lowerLegL", ["LacesR"] = "lowerLegR",
         };
 
-        /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
-        public static bool IsShirt(string piece) =>
-            piece == "Chest" || piece == "Collar" || piece == "Hem" || piece == "Pocket" ||
-            piece.StartsWith("Shoulder") || piece.StartsWith("Sleeve") || piece.StartsWith("Cuff");
-
-        public static bool IsSkin(string piece) =>
-            piece == "Head" || piece == "Nose" || piece.StartsWith("Ear") || piece == "Neck" ||
-            piece.StartsWith("Forearm") || piece.StartsWith("Hand");
-
-        public static bool IsTrousers(string piece) =>
-            piece == "Pelvis" || piece.StartsWith("Thigh") || piece.StartsWith("Shin") || piece.StartsWith("TrouserCuff");
+        public static readonly string[] BoneNames =
+        {
+            "hips", "torso", "head", "upperArmL", "lowerArmL", "upperArmR", "lowerArmR",
+            "upperLegL", "lowerLegL", "upperLegR", "lowerLegR",
+        };
 
         /// <summary>NPC-only pieces: hair styles (in NpcStyle order) and the suit and dress, with the pivot they ride on.</summary>
         public static readonly string[] HairPieces = { "Hair_Short", "Hair_Bob", "Hair_Ponytail", "Hair_Curly" };
@@ -50,9 +40,9 @@ namespace Freelancer.EditorTools
             piece == "Suit_SleeveL" ? "upperArmL" : piece == "Suit_SleeveR" ? "upperArmR" :
             piece.StartsWith("Dress_") ? "hips" : piece.StartsWith("Suit_") ? "torso" : null;
 
-        /// <summary>Hidden under a dress (they'd poke through the skirt).</summary>
-        public static bool HiddenByDress(string piece) =>
-            piece == "Belt" || piece == "Buckle" || piece == "Hem" || piece.StartsWith("BackPocket");
+        /// <summary>Only worn with the casual outfit (it would poke through a jacket or skirt).</summary>
+        public static bool CasualOnly(string piece) =>
+            piece == "Buckle";
 
         static GameObject s_Model;
 
@@ -68,7 +58,9 @@ namespace Freelancer.EditorTools
             importer.globalScale = 1f;
             importer.bakeAxisConversion = true;
             importer.importAnimation = false;
-            importer.animationType = ModelImporterAnimationType.None;
+            importer.animationType = ModelImporterAnimationType.Generic; // keeps the skin and its bones
+            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            importer.optimizeGameObjects = false;
             importer.importCameras = false;
             importer.importLights = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
@@ -113,6 +105,33 @@ namespace Freelancer.EditorTools
             foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
                 pieces[f.name] = f.transform;
             return pieces;
+        }
+
+        /// <summary>
+        /// Moves the skinned body out of the spawned model onto the given bones: each model bone is
+        /// hung (rest pose kept) under the game bone of the same name, and the renderers under
+        /// <paramref name="root"/>. Returns the body renderers by name (Body_Shirt, Body_Skin, ...).
+        /// </summary>
+        public static Dictionary<string, SkinnedMeshRenderer> BindSkin(GameObject model, Transform root,
+            IReadOnlyDictionary<string, Transform> gameBones)
+        {
+            var modelBones = new Dictionary<string, Transform>();
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                if (System.Array.IndexOf(BoneNames, t.name) >= 0 && t.GetComponent<Renderer>() == null)
+                    modelBones[t.name] = t;
+            foreach (var (name, bone) in modelBones)
+                bone.SetParent(gameBones[name], true);
+
+            var skins = new Dictionary<string, SkinnedMeshRenderer>();
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                smr.transform.SetParent(root, true);
+                smr.rootBone = modelBones["hips"];
+                smr.updateWhenOffscreen = false;
+                smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f); // room for a sprawled ragdoll
+                skins[smr.name] = smr;
+            }
+            return skins;
         }
 
         /// <summary>Re-parent a piece, keeping where it is (the rig must be in rest pose).</summary>
