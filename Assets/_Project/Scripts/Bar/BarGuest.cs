@@ -33,6 +33,12 @@ namespace Freelancer
         [SerializeField] Renderer[] outfitRenderers;
         [SerializeField] Renderer[] skinRenderers;
         [SerializeField] GameObject[] hats;
+        [Tooltip("Hair per NpcStyle hair style (empty = bald), and the renderers painted in the hair colour (hair, eyebrows).")]
+        [SerializeField] GameObject[] hairs;
+        [SerializeField] Renderer[] hairRenderers;
+        [Tooltip("Outfit-dependent parts (suit, dress, what a dress hides) and the outfits each shows in (NpcStyle bit mask).")]
+        [SerializeField] GameObject[] styleParts;
+        [SerializeField] int[] styleMasks;
         [SerializeField] Transform bubble;
         [SerializeField] TMP_Text bubbleText;
         [SerializeField] Renderer bubblePlate;
@@ -107,6 +113,17 @@ namespace Freelancer
             foreach (var r in skinRenderers) if (r != null) r.SetPropertyBlock(m_Block);
             int hat = (look / 32) % (hats.Length + 2) - 2; // most guests have no hat
             for (int i = 0; i < hats.Length; i++) if (hats[i] != null) hats[i].SetActive(i == hat);
+
+            // Hair, hair colour and outfit (casual, suit or dress).
+            NpcStyle.Pick(NpcStyle.FromLook((byte)look), out int hair, out int hairColor, out int outfit);
+            if (hairs != null)
+                for (int i = 0; i < hairs.Length; i++) if (hairs[i] != null) hairs[i].SetActive(i == hair);
+            m_Block.SetColor("_BaseColor", NpcStyle.HairColors[hairColor]);
+            if (hairRenderers != null)
+                foreach (var r in hairRenderers) if (r != null) r.SetPropertyBlock(m_Block);
+            if (styleParts != null && styleMasks != null)
+                for (int i = 0; i < styleParts.Length && i < styleMasks.Length; i++)
+                    if (styleParts[i] != null) styleParts[i].SetActive(NpcStyle.ShowsIn(styleMasks[i], outfit));
         }
 
         // ---------- Server ----------

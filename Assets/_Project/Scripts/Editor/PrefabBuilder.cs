@@ -275,6 +275,7 @@ namespace Freelancer.EditorTools
             var pupil = SetupUtil.Mat("Eyes", new Color(0.08f, 0.08f, 0.1f), 0.6f);
             var lid = SetupUtil.Mat("Eyelid", new Color(0.9f, 0.7f, 0.56f));
             var mouth = SetupUtil.Mat("Mouth", new Color(0.3f, 0.08f, 0.1f));
+            var brow = SetupUtil.Mat("Hair", new Color(0.32f, 0.2f, 0.12f), 0.3f);
             Mesh sphere = LowPolyMeshes.Sphere, dome = LowPolyMeshes.Hemisphere, capsule = LowPolyMeshes.Capsule;
 
             Transform Group(string name, Transform parent) => SetupUtil.Empty(name, parent, Vector3.zero).transform;
@@ -297,13 +298,31 @@ namespace Freelancer.EditorTools
             }
 
             // ----- Hats: Beanie, GigGrabber cap, Hard hat, No hat -----
-            rig.Hats.Add(Modelled("Hat_Beanie", "Beanie_", head, "Beanie_Dome", "Beanie_Cuff", "Beanie_Rib"));
-            rig.Hats.Add(Modelled("Hat_Cap", "Cap_", head, "Cap_Crown", "Cap_Brim"));
-            rig.Hats.Add(Modelled("Hat_HardHat", "HardHat_", head));
-            rig.Hats.Add(null); // no hat
+            // Each hat keeps the hair that shows below it (back and sides); no hat shows the full
+            // short hair with its fringe. So hair never pokes through a hat.
+            GameObject WithHair(GameObject hat)
+            {
+                var hair = Object.Instantiate(pieces["Hair_UnderHat"].gameObject, hat.transform, true);
+                hair.name = "Hair";
+                return hat;
+            }
+            rig.Hats.Add(WithHair(Modelled("Hat_Beanie", "Beanie_", head, "Beanie_Dome", "Beanie_Cuff", "Beanie_Rib")));
+            rig.Hats.Add(WithHair(Modelled("Hat_Cap", "Cap_", head, "Cap_Crown", "Cap_Brim")));
+            rig.Hats.Add(WithHair(Modelled("Hat_HardHat", "HardHat_", head)));
+            var noHat = Group("Hat_None", head);
+            CharacterKit.Move(pieces["Hair_Short"], noHat);
+            rig.Hats.Add(noHat.gameObject);
 
             // ----- Eyes: Derpy, Googly, Grumpy, Tired -----
             // (name, centre L, size L, centre R, size R, lid: forward tilt, outer-corner droop; 0 size = no lids)
+            // Eyebrows per style (left/right: lift above the eye, tilt; positive tilt raises the outer end).
+            var brows = new System.Collections.Generic.Dictionary<string, (float liftL, float tiltL, float liftR, float tiltR)>
+            {
+                ["Derpy"] = (0.015f, 12f, -0.01f, -6f),    // one up, one down
+                ["Googly"] = (0.04f, 4f, 0.04f, 4f),       // surprised
+                ["Grumpy"] = (0.0f, 22f, 0.0f, 22f),       // inner ends down: cross
+                ["Tired"] = (-0.01f, -14f, -0.01f, -14f),  // outer ends drooping
+            };
             var eyeSets = new[]
             {
                 ("Derpy", new Vector3(-0.1f, 0.175f, 0.162f), 0.2f, new Vector3(0.088f, 0.15f, 0.172f), 0.155f, float.NaN, 0f),
@@ -317,6 +336,9 @@ namespace Freelancer.EditorTools
                 foreach (var (s, center, size, side) in new[] { ("L", centerL, sizeL, -1f), ("R", centerR, sizeR, 1f) })
                 {
                     Vis(sphere, "Eyeball" + s, set, center, Vector3.one * size, eyeWhite);
+                    var (lift, tilt) = s == "L" ? (brows[name].liftL, brows[name].tiltL) : (brows[name].liftR, brows[name].tiltR);
+                    Vis(capsule, "Brow" + s, set, center + new Vector3(0f, size * 0.62f + lift, 0.035f), new Vector3(0.022f, 0.05f, 0.022f), brow,
+                        euler: new Vector3(0f, 0f, 90f + side * tilt));
                     var pivot = SetupUtil.Empty("PupilPivot" + s, set, center).transform;
                     rig.Pupils.Add(pivot);
                     Vis(sphere, "Pupil", pivot, new Vector3(0, 0, size * 0.465f), new Vector3(0.058f, 0.058f, 0.03f), pupil);

@@ -214,6 +214,13 @@ namespace Freelancer.EditorTools
             public readonly List<Renderer> Outfit = new();
             public readonly List<Renderer> Skin = new();
             public readonly List<GameObject> Hats = new();
+            /// <summary>Hair per NpcStyle hair style (null = bald).</summary>
+            public readonly List<GameObject> Hairs = new();
+            /// <summary>Hair and eyebrows, painted in the hair colour.</summary>
+            public readonly List<Renderer> HairRenderers = new();
+            /// <summary>Parts that depend on the outfit, and which outfits show them (NpcStyle bit mask).</summary>
+            public readonly List<GameObject> StyleParts = new();
+            public readonly List<int> StyleMasks = new();
         }
 
         /// <summary>
@@ -222,7 +229,7 @@ namespace Freelancer.EditorTools
         /// Feet at the parent's origin, facing +z. Only the arms have pivots: with
         /// <paramref name="armsForward"/> they reach for the shoulders of whoever's in front.
         /// </summary>
-        public static NpcParts BuildNpc(Transform parent, Material outfit, Material skin, bool armsForward)
+        public static NpcParts BuildNpc(Transform parent, Material outfit, Material skin, bool armsForward, int variant = AutoVariant)
         {
             var parts = new NpcParts { Body = SetupUtil.Empty("Body", parent, Vector3.zero).transform };
             var b = parts.Body;
@@ -243,14 +250,46 @@ namespace Freelancer.EditorTools
                 pivots["lowerArm" + s] = arm;
             }
 
+            void Style(GameObject go, int mask)
+            {
+                parts.StyleParts.Add(go);
+                parts.StyleMasks.Add(mask);
+            }
+            const int allButDress = (1 << NpcStyle.Casual) | (1 << NpcStyle.Suit);
+
             var pieces = CharacterKit.Spawn(b, out var model);
             foreach (var (piece, bone) in CharacterKit.BoneOf)
             {
-                if (!pieces.TryGetValue(piece, out var t)) continue;
+                if (piece.StartsWith("Hair_") || !pieces.TryGetValue(piece, out var t)) continue;
                 var r = CharacterKit.Move(t, pivots[bone]);
                 if (CharacterKit.IsShirt(piece)) { r.sharedMaterial = outfit; parts.Outfit.Add(r); }
                 else if (CharacterKit.IsSkin(piece)) { r.sharedMaterial = skin; parts.Skin.Add(r); }
                 else if (CharacterKit.IsTrousers(piece)) r.sharedMaterial = pants;
+                if (CharacterKit.HiddenByDress(piece)) Style(t.gameObject, allButDress);
+            }
+
+            // Hair styles, one group each (bald = none), painted in the hair colour.
+            foreach (var hair in CharacterKit.HairPieces)
+            {
+                var g = SetupUtil.Empty(hair, b, Vector3.zero);
+                var r = CharacterKit.Move(pieces[hair], g.transform);
+                parts.HairRenderers.Add(r);
+                parts.Hairs.Add(g);
+            }
+            parts.Hairs.Add(null);
+
+            // Suit and dress: jacket, sleeves and skirt in the outfit colour.
+            foreach (var kv in pieces)
+            {
+                string bone = CharacterKit.WardrobeBone(kv.Key);
+                if (bone == null) continue;
+                var r = CharacterKit.Move(kv.Value, pivots[bone]);
+                if (kv.Key == "Suit_Jacket" || kv.Key.StartsWith("Suit_Sleeve") || kv.Key == "Dress_Skirt")
+                {
+                    r.sharedMaterial = outfit;
+                    parts.Outfit.Add(r);
+                }
+                Style(kv.Value.gameObject, 1 << (kv.Key.StartsWith("Dress_") ? NpcStyle.Dress : NpcStyle.Suit));
             }
             CharacterKit.Discard(model);
             if (armsForward)
@@ -265,6 +304,9 @@ namespace Freelancer.EditorTools
                 V(sphere, "Pupil", b, new Vector3(0.09f * side + 0.012f, 1.62f, 0.226f), new Vector3(0.05f, 0.05f, 0.03f), Ink);
             }
             V(capsule, "Mouth", b, new Vector3(0, 1.42f, 0.165f), new Vector3(0.1f, 0.018f, 0.03f), Ink); // a flat little smile
+            foreach (float side in new[] { -1f, 1f })
+                parts.HairRenderers.Add(V(capsule, "Brow", b, new Vector3(0.09f * side, 1.705f, 0.198f), new Vector3(0.022f, 0.045f, 0.02f),
+                    SetupUtil.Mat("Hair", new Color(0.32f, 0.2f, 0.12f), 0.3f), Quaternion.Euler(0f, 0f, 90f - side * 8f)));
 
             // Hats (the guest picks one, or none), sitting on top of the head.
             var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.775f, 0));
@@ -285,7 +327,37 @@ namespace Freelancer.EditorTools
             parts.Hats.Add(bow);
 
             foreach (var hat in parts.Hats) hat.SetActive(false);
+
+            // Scenery people get their look now (from where they stand, unless given one); bar
+            // guests keep every option and pick at runtime.
+            if (variant == AutoVariant)
+            {
+                var pos = parent.position;
+                variant = Mathf.Abs(Mathf.RoundToInt(pos.x * 73f + pos.z * 131f + pos.y * 17f));
+            }
+            if (variant != NpcStyle.KeepAll) ApplyStyle(parts, variant);
             return parts;
+        }
+
+        /// <summary>Pass to BuildNpc to choose the look from the person's position.</summary>
+        public const int AutoVariant = int.MinValue;
+
+        /// <summary>Fix a person's hair and outfit for good: show the chosen parts, delete the rest.</summary>
+        static void ApplyStyle(NpcParts parts, int variant)
+        {
+            NpcStyle.Pick(variant, out int hair, out int hairColor, out int outfit);
+            for (int i = 0; i < parts.Hairs.Count; i++)
+                if (parts.Hairs[i] != null && i != hair) Object.DestroyImmediate(parts.Hairs[i]);
+            var color = SetupUtil.Mat("Hair_" + NpcStyle.HairColorNames[hairColor], NpcStyle.HairColors[hairColor], 0.3f);
+            foreach (var r in parts.HairRenderers)
+                if (r != null) r.sharedMaterial = color;
+            for (int i = 0; i < parts.StyleParts.Count; i++)
+                if (!NpcStyle.ShowsIn(parts.StyleMasks[i], outfit)) Object.DestroyImmediate(parts.StyleParts[i]);
+            parts.Outfit.RemoveAll(r => r == null);
+            parts.Hairs.Clear();
+            parts.HairRenderers.RemoveAll(r => r == null);
+            parts.StyleParts.Clear();
+            parts.StyleMasks.Clear();
         }
 
         static GameObject BuildGuest()
@@ -297,7 +369,8 @@ namespace Freelancer.EditorTools
             col.height = 1.9f;
             col.radius = 0.3f;
 
-            var parts = BuildNpc(root.transform, SetupUtil.Mat("GuestOutfit", Color.white), SetupUtil.Mat("GuestSkin", Color.white), false);
+            var parts = BuildNpc(root.transform, SetupUtil.Mat("GuestOutfit", Color.white), SetupUtil.Mat("GuestSkin", Color.white), false,
+                NpcStyle.KeepAll);
 
             // Speech bubble: order sign + patience bar, just above the head (small, so the room
             // stays visible over a row of guests). Turned toward the camera at runtime.
@@ -331,6 +404,12 @@ namespace Freelancer.EditorTools
             SetObjects(so.FindProperty("outfitRenderers"), parts.Outfit.ToArray());
             SetObjects(so.FindProperty("skinRenderers"), parts.Skin.ToArray());
             SetObjects(so.FindProperty("hats"), parts.Hats.ToArray());
+            SetObjects(so.FindProperty("hairs"), parts.Hairs.ToArray());
+            SetObjects(so.FindProperty("hairRenderers"), parts.HairRenderers.ToArray());
+            SetObjects(so.FindProperty("styleParts"), parts.StyleParts.ToArray());
+            var masks = so.FindProperty("styleMasks");
+            masks.arraySize = parts.StyleMasks.Count;
+            for (int i = 0; i < parts.StyleMasks.Count; i++) masks.GetArrayElementAtIndex(i).intValue = parts.StyleMasks[i];
             so.FindProperty("bubble").objectReferenceValue = bubble;
             so.FindProperty("bubbleText").objectReferenceValue = text;
             so.FindProperty("bubblePlate").objectReferenceValue = plate.GetComponent<Renderer>();
@@ -357,7 +436,7 @@ namespace Freelancer.EditorTools
                 var d = SetupUtil.Empty("Dancer" + (i + 1), root.transform, new Vector3(0, 0, -0.8f * i));
                 var parts = BuildNpc(d.transform, SetupUtil.Mat("Dancer" + i, k_DancerOutfits[i]),
                     SetupUtil.Mat("DancerSkin" + i % 3, new[] { new Color(0.98f, 0.84f, 0.7f), new Color(0.75f, 0.55f, 0.4f), new Color(0.5f, 0.35f, 0.25f) }[i % 3]),
-                    armsForward: i > 0);
+                    armsForward: i > 0, variant: NpcStyle.Variant(i * 3 % NpcStyle.HairStyles, i * 2 % 5, i % NpcStyle.Outfits));
                 if (i == 0) parts.Hats[1].SetActive(true);   // the leader wears the party hat
                 if (i == 3) parts.Hats[0].SetActive(true);
                 var col = d.AddComponent<CapsuleCollider>();

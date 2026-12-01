@@ -17,13 +17,13 @@ namespace Freelancer.EditorTools
         /// <summary>Which bone each body piece rides on (player bones; NPCs use the same names for their pivots).</summary>
         public static readonly Dictionary<string, string> BoneOf = new()
         {
-            ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips",
-            ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso",
-            ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head", ["Hair"] = "head",
+            ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips", ["BackPocketL"] = "hips", ["BackPocketR"] = "hips",
+            ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
+            ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head",
             ["ShoulderL"] = "upperArmL", ["SleeveL"] = "upperArmL", ["CuffL"] = "upperArmL",
             ["ShoulderR"] = "upperArmR", ["SleeveR"] = "upperArmR", ["CuffR"] = "upperArmR",
-            ["ForearmL"] = "lowerArmL", ["HandL"] = "lowerArmL", ["ThumbL"] = "lowerArmL",
-            ["ForearmR"] = "lowerArmR", ["HandR"] = "lowerArmR", ["ThumbR"] = "lowerArmR",
+            ["ForearmL"] = "lowerArmL", ["HandL"] = "lowerArmL",
+            ["ForearmR"] = "lowerArmR", ["HandR"] = "lowerArmR",
             ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
             ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
             ["LacesL"] = "lowerLegL", ["ToeCapL"] = "lowerLegL",
@@ -33,14 +33,26 @@ namespace Freelancer.EditorTools
 
         /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
         public static bool IsShirt(string piece) =>
-            piece == "Chest" || piece == "Collar" || piece.StartsWith("Shoulder") || piece.StartsWith("Sleeve") || piece.StartsWith("Cuff");
+            piece == "Chest" || piece == "Collar" || piece == "Hem" || piece == "Pocket" ||
+            piece.StartsWith("Shoulder") || piece.StartsWith("Sleeve") || piece.StartsWith("Cuff");
 
         public static bool IsSkin(string piece) =>
             piece == "Head" || piece == "Nose" || piece.StartsWith("Ear") || piece == "Neck" ||
-            piece.StartsWith("Forearm") || piece.StartsWith("Hand") || piece.StartsWith("Thumb");
+            piece.StartsWith("Forearm") || piece.StartsWith("Hand");
 
         public static bool IsTrousers(string piece) =>
             piece == "Pelvis" || piece.StartsWith("Thigh") || piece.StartsWith("Shin") || piece.StartsWith("TrouserCuff");
+
+        /// <summary>NPC-only pieces: hair styles (in NpcStyle order) and the suit and dress, with the pivot they ride on.</summary>
+        public static readonly string[] HairPieces = { "Hair_Short", "Hair_Bob", "Hair_Ponytail", "Hair_Curly" };
+
+        public static string WardrobeBone(string piece) =>
+            piece == "Suit_SleeveL" ? "upperArmL" : piece == "Suit_SleeveR" ? "upperArmR" :
+            piece.StartsWith("Dress_") ? "hips" : piece.StartsWith("Suit_") ? "torso" : null;
+
+        /// <summary>Hidden under a dress (they'd poke through the skirt).</summary>
+        public static bool HiddenByDress(string piece) =>
+            piece == "Belt" || piece == "Buckle" || piece == "Hem" || piece.StartsWith("BackPocket");
 
         static GameObject s_Model;
 
@@ -75,6 +87,9 @@ namespace Freelancer.EditorTools
                          ("M_Char_HardHat", SetupUtil.Mat("HardHat", new Color(0.98f, 0.78f, 0.12f), 0.5f)),
                          ("M_Char_Vest", SetupUtil.Mat("HiVis", new Color(1f, 0.5f, 0.08f))),
                          ("M_Char_Reflective", SetupUtil.Mat("Reflective", new Color(0.86f, 0.9f, 0.93f), 0.85f)),
+                         ("M_Char_Seam", SetupUtil.Mat("JeansSeam", new Color(0.18f, 0.22f, 0.32f))),
+                         ("M_Char_ShirtWhite", SetupUtil.Mat("ShirtWhite", new Color(0.96f, 0.96f, 0.94f))),
+                         ("M_Char_Tie", SetupUtil.Mat("Tie", new Color(0.75f, 0.15f, 0.2f), 0.4f)),
                      })
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), name), mat);
             importer.SaveAndReimport();

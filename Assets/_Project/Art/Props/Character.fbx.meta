@@ -42,8 +42,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Char_Seam
+    second: {fileID: 2100000, guid: 43061c35f661828439bf614c5cb1b046, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Char_Shirt
     second: {fileID: 2100000, guid: 2db6eb462fe8e8d4b9538846f471277b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Char_ShirtWhite
+    second: {fileID: 2100000, guid: 991a13061a59e644088e494d288fa88b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -59,6 +69,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Char_Sole
     second: {fileID: 2100000, guid: 9f1c1096cf67be6419c3f8187d9b0ffb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Char_Tie
+    second: {fileID: 2100000, guid: 5999424292c7540469306e9a836a4c79, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

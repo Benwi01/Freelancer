@@ -149,7 +149,8 @@ namespace Freelancer.EditorTools
             {
                 var m = SetupUtil.Empty("Mannequin", b, new Vector3(8.1f + i * 1.7f, 0.05f, NorthFront + 0.75f));
                 m.transform.localRotation = Quaternion.Euler(0f, 180f + (i - 1) * 20f, 0f);
-                var parts = PrefabBuilder.BuildNpc(m.transform, M("Outfit" + i, outfits[i]), skin, armsForward: false);
+                var parts = PrefabBuilder.BuildNpc(m.transform, M("Outfit" + i, outfits[i]), skin, armsForward: false,
+                    variant: NpcStyle.Variant(NpcStyle.Bald, 0, i)); // casual, suit, dress
                 parts.Hats[i].SetActive(true);
                 foreach (var t in m.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true;
                 Vis(LowPolyMeshes.Cylinder, "Stand", b, new Vector3(8.1f + i * 1.7f, 0.06f, NorthFront + 0.75f), new Vector3(0.5f, 0.03f, 0.5f), Metal);
