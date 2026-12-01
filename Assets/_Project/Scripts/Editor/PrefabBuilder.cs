@@ -297,21 +297,11 @@ namespace Freelancer.EditorTools
                 return g.gameObject;
             }
 
-            // ----- Hats: Beanie, GigGrabber cap, Hard hat, No hat -----
-            // Each hat keeps the hair that shows below it (back and sides); no hat shows the full
-            // short hair with its fringe. So hair never pokes through a hat.
-            GameObject WithHair(GameObject hat)
-            {
-                var hair = Object.Instantiate(pieces["Hair_UnderHat"].gameObject, hat.transform, true);
-                hair.name = "Hair";
-                return hat;
-            }
-            rig.Hats.Add(WithHair(Modelled("Hat_Beanie", "Beanie_", head, "Beanie_Dome", "Beanie_Cuff", "Beanie_Rib")));
-            rig.Hats.Add(WithHair(Modelled("Hat_Cap", "Cap_", head, "Cap_Crown", "Cap_Brim")));
-            rig.Hats.Add(WithHair(Modelled("Hat_HardHat", "HardHat_", head)));
-            var noHat = Group("Hat_None", head);
-            CharacterKit.Move(pieces["Hair_Short"], noHat);
-            rig.Hats.Add(noHat.gameObject);
+            // ----- Hats: Beanie, GigGrabber cap, Hard hat, No hat (players are bald: no hair anywhere) -----
+            rig.Hats.Add(Modelled("Hat_Beanie", "Beanie_", head, "Beanie_Dome", "Beanie_Cuff", "Beanie_Rib"));
+            rig.Hats.Add(Modelled("Hat_Cap", "Cap_", head, "Cap_Crown", "Cap_Brim"));
+            rig.Hats.Add(Modelled("Hat_HardHat", "HardHat_", head));
+            rig.Hats.Add(null); // no hat
 
             // ----- Eyes: Derpy, Googly, Grumpy, Tired -----
             // (name, centre L, size L, centre R, size R, lid: forward tilt, outer-corner droop; 0 size = no lids)

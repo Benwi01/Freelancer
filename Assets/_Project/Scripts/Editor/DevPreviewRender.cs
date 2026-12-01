@@ -37,7 +37,7 @@ namespace Freelancer.EditorTools
                     {
                         new PlayerLook { Color = 0, Hat = 0, Eyes = 0, Mouth = 0, Outfit = 0 },
                         new PlayerLook { Color = 1, Hat = 1, Eyes = 2, Mouth = 1, Outfit = 1 },
-                        new PlayerLook { Color = 5, Hat = 2, Eyes = 1, Mouth = 0, Outfit = 1 },
+                        new PlayerLook { Color = 5, Hat = 3, Eyes = 1, Mouth = 0, Outfit = 1 }, // no hat
                     };
                     p.GetComponent<PlayerAppearance>().Apply(looks[i]);
                     // Pupils are posed at runtime; give them a derpy pose for the picture.
