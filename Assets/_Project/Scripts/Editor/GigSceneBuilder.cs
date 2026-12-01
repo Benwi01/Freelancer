@@ -75,36 +75,15 @@ namespace Freelancer.EditorTools
                 Deco(PrimitiveType.Cube, "LaneMark", street, new Vector3(i * 4f + 3.5f, 0.005f, -13), new Vector3(2f, 0.01f, 0.2f), paint);
         }
 
+        /// <summary>
+        /// The bakery's van, backed up to the kerb with its doors open and the ramp down: cargo bay
+        /// z -9.5..-6.5, floor at y 0.6, ramp to the street at z -4.3. The cake waits inside.
+        /// </summary>
         static void BuildVan()
         {
-            var van = Group("Van");
-            var white = SetupUtil.Mat("VanWhite", Palette.VanWhite);
-            var glass = SetupUtil.Mat("Glass", Palette.Glass, 0.8f);
-            var tyre = SetupUtil.Mat("Tyre", Palette.Tyre);
-
-            // Cargo bay: open at the back (+z), floor top at y 0.6.
-            SetupUtil.Block("CargoFloor", van, new Vector3(0, 0.3f, -8f), new Vector3(2.2f, 0.6f, 3f), white);
-            SetupUtil.Block("WallLeft", van, new Vector3(-1.05f, 1.5f, -8f), new Vector3(0.1f, 1.8f, 3f), white);
-            SetupUtil.Block("WallRight", van, new Vector3(1.05f, 1.5f, -8f), new Vector3(0.1f, 1.8f, 3f), white);
-            SetupUtil.Block("Roof", van, new Vector3(0, 2.45f, -8f), new Vector3(2.2f, 0.1f, 3f), white);
-            SetupUtil.Block("Bulkhead", van, new Vector3(0, 1.5f, -9.45f), new Vector3(2.2f, 1.8f, 0.1f), white);
-            SetupUtil.Block("Cab", van, new Vector3(0, 1.2f, -10.35f), new Vector3(2.2f, 1.8f, 1.7f), white);
-            Deco(PrimitiveType.Cube, "Windshield", van, new Vector3(0, 1.6f, -11.21f), new Vector3(1.9f, 0.7f, 0.02f), glass);
-            foreach (var side in new[] { -1f, 1f })
-            foreach (var z in new[] { -10.4f, -7.0f })
-            {
-                // Rear wheels sit a touch further out (tuned by hand in the editor).
-                float x = z > -8f ? (side > 0 ? 1.127f : -1.147f) : 1.12f * side;
-                var wheel = Deco(PrimitiveType.Cylinder, "Wheel", van, new Vector3(x, 0.35f, z), new Vector3(0.7f, 0.12f, 0.7f), tyre);
-                wheel.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            }
-
-            // Ramp from the cargo floor down to the street.
-            const float rampAngle = 15.3f;
-            var ramp = SetupUtil.Block("Ramp", van, new Vector3(0, 0.25f, -5.4f), new Vector3(1.6f, 0.1f, 2.3f), s_Stairs);
-            ramp.transform.localRotation = Quaternion.Euler(rampAngle, 0, 0);
-
-            Label("FRESH CAKES (MOSTLY)", van, new Vector3(1.125f, 1.6f, -8f), Quaternion.Euler(0, -90, 0), 0.17f, s_Trim.color);
+            var van = VanKit.Place(Group("Van"), "BakeryVan", new Vector3(0f, 0f, -6.5f), 180f);
+            VanKit.SideLabel(van, "FRESH CAKES (MOSTLY)", 1.75f, VanKit.CargoMidZ, 0.17f, s_Trim.color);
+            VanKit.SideLabel(van, "GigGrabber", 0.98f, 3.65f, 0.09f, Palette.PartyWhite);
         }
 
         // ---------- Building ----------

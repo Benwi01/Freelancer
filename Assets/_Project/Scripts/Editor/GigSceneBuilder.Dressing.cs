@@ -24,7 +24,6 @@ namespace Freelancer.EditorTools
             DressFacade();
             DressNeighbours();
             DressStreet();
-            DressVan();
             DressStairwell();
             DressApartment();
         }
@@ -178,40 +177,6 @@ namespace Freelancer.EditorTools
             Vis(LowPolyMeshes.Sphere, "Crown", parent, foot + new Vector3(0, 2.9f, 0), new Vector3(2.3f, 2f, 2.3f), leaf);
             Vis(LowPolyMeshes.Sphere, "CrownTop", parent, foot + new Vector3(0.35f, 3.75f, 0.2f), Vector3.one * 1.5f, leafDark);
             Vis(LowPolyMeshes.Sphere, "CrownSide", parent, foot + new Vector3(-0.6f, 3.3f, -0.4f), Vector3.one * 1.3f, leaf);
-        }
-
-        // ---------- Van ----------
-
-        static void DressVan()
-        {
-            var v = Group("VanDressing");
-            var stripe = SetupUtil.Mat("GigOrange", Palette.GigOrange);
-            var bumper = SetupUtil.Mat("Bumper", Palette.Bumper);
-            var van = SetupUtil.Mat("VanWhite", Palette.VanWhite);
-            var glass = SetupUtil.Mat("Glass", Palette.Glass, 0.8f);
-
-            // Hood and bumper give the cab a front (solid, so you can't walk into them).
-            SetupUtil.Block("Hood", v, new Vector3(0f, 0.72f, -11.45f), new Vector3(2.1f, 0.85f, 0.5f), van);
-            SetupUtil.Block("FrontBumper", v, new Vector3(0f, 0.38f, -11.76f), new Vector3(2.2f, 0.2f, 0.16f), bumper);
-            Box("Grille", v, new Vector3(0f, 0.85f, -11.71f), new Vector3(0.9f, 0.3f, 0.03f), bumper);
-            var headlight = SetupUtil.Emissive("Headlight", Palette.WarmLight, 2.5f);
-            foreach (float x in new[] { -0.72f, 0.72f })
-                Box("Headlight", v, new Vector3(x, 0.95f, -11.715f), new Vector3(0.36f, 0.16f, 0.03f), headlight);
-
-            var tail = SetupUtil.Emissive("Taillight", Palette.Taillight, 1.6f);
-            foreach (float side in new[] { -1f, 1f })
-            {
-                float x = 1.112f * side;
-                Box("Stripe", v, new Vector3(x, 1.1f, -8.9f), new Vector3(0.02f, 0.34f, 4.6f), stripe);
-                Box("SideWindow", v, new Vector3(x, 1.65f, -10.45f), new Vector3(0.02f, 0.55f, 0.9f), glass);
-                Box("Taillight", v, new Vector3(1.03f * side, 1.0f, -6.48f), new Vector3(0.12f, 0.35f, 0.04f), tail);
-                Label("GigGrabber", v, new Vector3(1.125f * side, 1.1f, -10.45f), Quaternion.Euler(0f, -90f * side, 0f),
-                    0.1f, Palette.PartyWhite);
-                foreach (float z in new[] { -10.4f, -7.0f })
-                    Vis(LowPolyMeshes.Cylinder, "Hubcap", v, new Vector3(1.19f * side, 0.35f, z), new Vector3(0.36f, 0.02f, 0.36f),
-                        s_Stone, Quaternion.Euler(0f, 0f, 90f));
-            }
-            Box("RearBumper", v, new Vector3(0f, 0.16f, -6.42f), new Vector3(2.2f, 0.15f, 0.14f), bumper);
         }
 
         // ---------- Stairwell ----------

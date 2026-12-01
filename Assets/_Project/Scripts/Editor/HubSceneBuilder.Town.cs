@@ -476,57 +476,24 @@ namespace Freelancer.EditorTools
             Label("MAIN ST", g, new Vector3(9f, 2.6f, RoadN + 0.53f), Quaternion.Euler(0f, 180f, 0f), 0.12f, Palette.PartyWhite);
         }
 
-        /// <summary>The crew van, parked at the curb outside the flat facing east. E opens GigGrabber.</summary>
+        /// <summary>The crew van, parked at the kerb outside the flat facing east, ramp down. E opens GigGrabber.</summary>
         static void BuildVan()
         {
-            var g = Group("GigVan");
-            var white = M("VanWhite", Palette.VanWhite);
-            var glass = M("VanGlass", Palette.Glass, 0.8f);
-            var tyre = M("Tyre", Palette.Tyre);
-            var bumper = M("Bumper", Palette.Bumper);
-            var orange = M("GigOrange", Palette.GigOrange);
-            const float z = -9.75f, bottom = RoadY + 0.5f;
-            const float n = z + 1.1f, s = z - 1.1f; // north (sidewalk) and south sides
-
-            SetupUtil.Block("Cargo", g, new Vector3(-1.15f, bottom + 1f, z), new Vector3(3.7f, 2f, 2.2f), white);
-            SetupUtil.Block("Cab", g, new Vector3(1.55f, bottom + 0.75f, z), new Vector3(1.7f, 1.5f, 2.2f), white);
-            SetupUtil.Block("Hood", g, new Vector3(2.65f, bottom + 0.35f, z), new Vector3(0.5f, 0.7f, 2.1f), white);
-            SetupUtil.Block("BumperFront", g, new Vector3(2.95f, bottom + 0.05f, z), new Vector3(0.16f, 0.2f, 2.2f), bumper);
-            SetupUtil.Block("BumperRear", g, new Vector3(-3.05f, bottom + 0.05f, z), new Vector3(0.14f, 0.18f, 2.2f), bumper);
-            Box("Windshield", g, new Vector3(2.41f, bottom + 1.1f, z), new Vector3(0.02f, 0.6f, 1.9f), glass);
-            var headlight = SetupUtil.Emissive("Headlight", Palette.WarmLight, 2.5f);
-            foreach (float dz in new[] { -0.75f, 0.75f })
-            {
-                Box("Headlight", g, new Vector3(2.91f, bottom + 0.45f, z + dz), new Vector3(0.03f, 0.16f, 0.36f), headlight);
-                Box("Taillight", g, new Vector3(-3.01f, bottom + 0.6f, z + dz * 1.2f), new Vector3(0.04f, 0.35f, 0.12f), SetupUtil.Emissive("Taillight", Palette.Taillight, 1.6f));
-            }
-            foreach (float x in new[] { -2.2f, 1.6f })
-            foreach (float side in new[] { n + 0.01f, s - 0.01f })
-            {
-                Vis(LowPolyMeshes.Cylinder, "Wheel", g, new Vector3(x, RoadY + 0.35f, side - Mathf.Sign(side - z) * 0.06f), new Vector3(0.7f, 0.12f, 0.7f), tyre,
-                    Quaternion.Euler(90f, 0f, 0f));
-                Vis(LowPolyMeshes.Cylinder, "Hubcap", g, new Vector3(x, RoadY + 0.35f, side + Mathf.Sign(side - z) * 0.02f), new Vector3(0.36f, 0.02f, 0.36f), Stone,
-                    Quaternion.Euler(90f, 0f, 0f));
-            }
-            // Both sides: orange stripe, cab window, logo. The sidewalk side also gets the sliding door.
-            foreach (float side in new[] { n, s })
-            {
-                float o = Mathf.Sign(side - z);
-                var read = o > 0 ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
-                Box("Stripe", g, new Vector3(-0.2f, bottom + 0.75f, side + o * 0.01f), new Vector3(5.6f, 0.3f, 0.02f), orange);
-                Box("CabWindow", g, new Vector3(1.6f, bottom + 1.15f, side + o * 0.01f), new Vector3(1f, 0.5f, 0.02f), glass);
-                Label("GigGrabber", g, new Vector3(-1.4f, bottom + 1.45f, side + o * 0.02f), read, 0.3f, Palette.GigOrange);
-                Label("be your own boss*", g, new Vector3(-1.4f, bottom + 1.1f, side + o * 0.02f), read, 0.09f, Palette.Trim);
-            }
-            Box("SlidingDoor", g, new Vector3(0.15f, bottom + 1f, n + 0.012f), new Vector3(1.1f, 1.8f, 0.01f), M("VanSeam", Palette.VanWhite * 0.85f));
-            Box("DoorHandle", g, new Vector3(-0.3f, bottom + 1f, n + 0.03f), new Vector3(0.2f, 0.05f, 0.04f), bumper);
+            const float z = -9.75f;
+            var van = VanKit.Place(Group("GigVan"), "CrewVan", new Vector3(1f, RoadY, z), 90f); // outside the flat, ramp clear of the zebra crossing
+            VanKit.SideLabel(van, "GigGrabber", 1.75f, VanKit.CargoMidZ, 0.3f, Palette.GigOrange);
+            VanKit.SideLabel(van, "be your own boss*", 1.42f, VanKit.CargoMidZ, 0.09f, Palette.Trim);
+            VanKit.SideLabel(van, "GigGrabber", 0.98f, 3.65f, 0.09f, Palette.PartyWhite);
 
             // E on the van: the GigGrabber tablet on the dashboard.
-            var van = SetupUtil.Empty("GigVanTablet", g, new Vector3(-0.2f, bottom + 1f, z));
-            var trigger = van.AddComponent<BoxCollider>();
+            var tablet = SetupUtil.Empty("GigVanTablet", van, Vector3.zero);
+            tablet.transform.localPosition = new Vector3(0f, 1.2f, 2.6f);
+            tablet.transform.localRotation = Quaternion.identity;
+            var trigger = tablet.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.size = new Vector3(6.2f, 2.4f, 2.8f);
-            van.AddComponent<GigVan>();
+            trigger.size = new Vector3(2.8f, 2.6f, 6f);
+            tablet.AddComponent<GigVan>();
+            tablet.isStatic = false;
         }
 
         // ---------- Helpers ----------
