@@ -20,10 +20,8 @@ namespace Freelancer.EditorTools
             ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips", ["BackPocketL"] = "hips", ["BackPocketR"] = "hips",
             ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
             ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head",
-            ["ShoulderL"] = "upperArmL", ["SleeveL"] = "upperArmL", ["CuffL"] = "upperArmL",
-            ["ShoulderR"] = "upperArmR", ["SleeveR"] = "upperArmR", ["CuffR"] = "upperArmR",
-            ["ForearmL"] = "lowerArmL", ["HandL"] = "lowerArmL",
-            ["ForearmR"] = "lowerArmR", ["HandR"] = "lowerArmR",
+            ["SleeveL"] = "upperArmL", ["SleeveR"] = "upperArmR",      // sleeve with its shoulder cap and cuff
+            ["ForearmL"] = "lowerArmL", ["ForearmR"] = "lowerArmR",  // forearm and hand in one piece
             ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
             ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
             ["LacesL"] = "lowerLegL", ["ToeCapL"] = "lowerLegL",
@@ -34,11 +32,11 @@ namespace Freelancer.EditorTools
         /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
         public static bool IsShirt(string piece) =>
             piece == "Chest" || piece == "Collar" || piece == "Hem" || piece == "Pocket" ||
-            piece.StartsWith("Shoulder") || piece.StartsWith("Sleeve") || piece.StartsWith("Cuff");
+            piece.StartsWith("Sleeve");
 
         public static bool IsSkin(string piece) =>
             piece == "Head" || piece == "Nose" || piece.StartsWith("Ear") || piece == "Neck" ||
-            piece.StartsWith("Forearm") || piece.StartsWith("Hand");
+            piece.StartsWith("Forearm");
 
         public static bool IsTrousers(string piece) =>
             piece == "Pelvis" || piece.StartsWith("Thigh") || piece.StartsWith("Shin") || piece.StartsWith("TrouserCuff");
