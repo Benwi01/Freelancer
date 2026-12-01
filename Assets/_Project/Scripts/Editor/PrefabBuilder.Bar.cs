@@ -216,7 +216,7 @@ namespace Freelancer.EditorTools
             public readonly List<GameObject> Hats = new();
             /// <summary>Hair per NpcStyle hair style (null = bald).</summary>
             public readonly List<GameObject> Hairs = new();
-            /// <summary>Hair and eyebrows, painted in the hair colour.</summary>
+            /// <summary>Hair, painted in the hair colour.</summary>
             public readonly List<Renderer> HairRenderers = new();
             /// <summary>Parts that depend on the outfit, and which outfits show them (NpcStyle bit mask).</summary>
             public readonly List<GameObject> StyleParts = new();
@@ -319,9 +319,6 @@ namespace Freelancer.EditorTools
                 V(sphere, "Pupil", b, new Vector3(0.09f * side + 0.012f, 1.62f, 0.226f), new Vector3(0.05f, 0.05f, 0.03f), Ink);
             }
             V(capsule, "Mouth", b, new Vector3(0, 1.42f, 0.165f), new Vector3(0.1f, 0.018f, 0.03f), Ink); // a flat little smile
-            foreach (float side in new[] { -1f, 1f })
-                parts.HairRenderers.Add(V(capsule, "Brow", b, new Vector3(0.09f * side, 1.705f, 0.198f), new Vector3(0.022f, 0.045f, 0.02f),
-                    SetupUtil.Mat("Hair", new Color(0.32f, 0.2f, 0.12f), 0.3f), Quaternion.Euler(0f, 0f, 90f - side * 8f)));
 
             // Hats (the guest picks one, or none), sitting on top of the head.
             var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.775f, 0));

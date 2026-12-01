@@ -35,7 +35,7 @@ namespace Freelancer
         [SerializeField] GameObject[] hats;
         [Tooltip("Per hat: whether it covers the hair (then the guest shows no hair under it).")]
         [SerializeField] bool[] hatHidesHair;
-        [Tooltip("Hair per NpcStyle hair style (empty = bald), and the renderers painted in the hair colour (hair, eyebrows).")]
+        [Tooltip("Hair per NpcStyle hair style (empty = bald), and the renderers painted in the hair colour.")]
         [SerializeField] GameObject[] hairs;
         [SerializeField] Renderer[] hairRenderers;
         [Tooltip("Outfit-dependent parts (suit, dress, what a dress hides) and the outfits each shows in (NpcStyle bit mask).")]
