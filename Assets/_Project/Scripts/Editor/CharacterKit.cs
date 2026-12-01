@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace Freelancer.EditorTools
+{
+    /// <summary>
+    /// The modelled character (Art/Props/Character.fbx, made in SourceArt/Character.blend): body
+    /// pieces for every ragdoll bone plus the hats and the hi-vis vest. It's modelled standing in
+    /// the player rig's rest pose (feet at 0, facing +Z), so a piece dropped onto its bone with its
+    /// world position kept is exactly where it belongs.
+    /// </summary>
+    static class CharacterKit
+    {
+        public const string ModelPath = SetupUtil.Root + "/Art/Props/Character.fbx";
+
+        /// <summary>Which bone each body piece rides on (player bones; NPCs use the same names for their pivots).</summary>
+        public static readonly Dictionary<string, string> BoneOf = new()
+        {
+            ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips",
+            ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso",
+            ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head", ["Hair"] = "head",
+            ["ShoulderL"] = "upperArmL", ["SleeveL"] = "upperArmL", ["CuffL"] = "upperArmL",
+            ["ShoulderR"] = "upperArmR", ["SleeveR"] = "upperArmR", ["CuffR"] = "upperArmR",
+            ["ForearmL"] = "lowerArmL", ["HandL"] = "lowerArmL", ["ThumbL"] = "lowerArmL",
+            ["ForearmR"] = "lowerArmR", ["HandR"] = "lowerArmR", ["ThumbR"] = "lowerArmR",
+            ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
+            ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
+            ["LacesL"] = "lowerLegL", ["ToeCapL"] = "lowerLegL",
+            ["ShinR"] = "lowerLegR", ["TrouserCuffR"] = "lowerLegR", ["ShoeR"] = "lowerLegR", ["SoleR"] = "lowerLegR",
+            ["LacesR"] = "lowerLegR", ["ToeCapR"] = "lowerLegR",
+        };
+
+        /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
+        public static bool IsShirt(string piece) =>
+            piece == "Chest" || piece == "Collar" || piece.StartsWith("Shoulder") || piece.StartsWith("Sleeve") || piece.StartsWith("Cuff");
+
+        public static bool IsSkin(string piece) =>
+            piece == "Head" || piece == "Nose" || piece.StartsWith("Ear") || piece == "Neck" ||
+            piece.StartsWith("Forearm") || piece.StartsWith("Hand") || piece.StartsWith("Thumb");
+
+        public static bool IsTrousers(string piece) =>
+            piece == "Pelvis" || piece.StartsWith("Thigh") || piece.StartsWith("Shin") || piece.StartsWith("TrouserCuff");
+
+        static GameObject s_Model;
+
+        /// <summary>The imported model, set up once per editor session (axis baked in, our materials).</summary>
+        static GameObject Model()
+        {
+            if (s_Model != null) return s_Model;
+            if (AssetImporter.GetAtPath(ModelPath) is not ModelImporter importer)
+            {
+                AssetDatabase.ImportAsset(ModelPath, ImportAssetOptions.ForceSynchronousImport);
+                importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+            }
+            importer.globalScale = 1f;
+            importer.bakeAxisConversion = true;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            foreach (var (name, mat) in new[]
+                     {
+                         ("M_Char_Shirt", SetupUtil.Mat("PlayerShirt", Color.white)),
+                         ("M_Char_Skin", SetupUtil.Mat("Skin", new Color(0.96f, 0.78f, 0.62f))),
+                         ("M_Char_Pants", SetupUtil.Mat("Pants", new Color(0.26f, 0.32f, 0.45f))),
+                         ("M_Char_Shoe", SetupUtil.Mat("Shoes", new Color(0.18f, 0.14f, 0.13f))),
+                         ("M_Char_Sole", SetupUtil.Mat("ShoeSole", new Color(0.95f, 0.94f, 0.9f))),
+                         ("M_Char_Belt", SetupUtil.Mat("Belt", new Color(0.2f, 0.15f, 0.12f))),
+                         ("M_Char_Buckle", SetupUtil.Mat("Brass", Palette.Brass, 0.6f)),
+                         ("M_Char_Hair", SetupUtil.Mat("Hair", new Color(0.32f, 0.2f, 0.12f), 0.3f)),
+                         ("M_Char_Pompom", SetupUtil.Mat("Pompom", new Color(0.97f, 0.96f, 0.92f))),
+                         ("M_Char_White", SetupUtil.Mat("CapLogo", new Color(0.98f, 0.98f, 0.97f))),
+                         ("M_Char_HardHat", SetupUtil.Mat("HardHat", new Color(0.98f, 0.78f, 0.12f), 0.5f)),
+                         ("M_Char_Vest", SetupUtil.Mat("HiVis", new Color(1f, 0.5f, 0.08f))),
+                         ("M_Char_Reflective", SetupUtil.Mat("Reflective", new Color(0.86f, 0.9f, 0.93f), 0.85f)),
+                     })
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), name), mat);
+            importer.SaveAndReimport();
+            s_Model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            return s_Model;
+        }
+
+        /// <summary>
+        /// A fresh copy of every piece, standing in rest pose at <paramref name="root"/> (feet at its
+        /// origin, facing its +Z). Move the pieces onto their bones with <see cref="Move"/>, then call
+        /// <see cref="Discard"/> to drop whatever wasn't used.
+        /// </summary>
+        public static Dictionary<string, Transform> Spawn(Transform root, out GameObject model)
+        {
+            model = (GameObject)Object.Instantiate(Model(), root);
+            model.name = "CharacterModel";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one;
+            var pieces = new Dictionary<string, Transform>();
+            foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
+                pieces[f.name] = f.transform;
+            return pieces;
+        }
+
+        /// <summary>Re-parent a piece, keeping where it is (the rig must be in rest pose).</summary>
+        public static Renderer Move(Transform piece, Transform bone)
+        {
+            piece.SetParent(bone, true);
+            return piece.GetComponent<Renderer>();
+        }
+
+        public static void Discard(GameObject model) => Object.DestroyImmediate(model);
+    }
+}

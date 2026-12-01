@@ -216,63 +216,70 @@ namespace Freelancer.EditorTools
             public readonly List<GameObject> Hats = new();
         }
 
-        /// <summary>A simple chunky person (feet at the parent's origin, facing +z).</summary>
+        /// <summary>
+        /// A person for the scenery (guests, dancers, Lenny, mannequins): the modelled body from
+        /// CharacterKit in the given outfit and skin, dark trousers, googly eyes and an optional hat.
+        /// Feet at the parent's origin, facing +z. Only the arms have pivots: with
+        /// <paramref name="armsForward"/> they reach for the shoulders of whoever's in front.
+        /// </summary>
         public static NpcParts BuildNpc(Transform parent, Material outfit, Material skin, bool armsForward)
         {
             var parts = new NpcParts { Body = SetupUtil.Empty("Body", parent, Vector3.zero).transform };
             var b = parts.Body;
             Mesh capsule = LowPolyMeshes.Capsule, sphere = LowPolyMeshes.Sphere, cyl = LowPolyMeshes.Cylinder;
             var pants = SetupUtil.Mat("GuestPants", new Color(0.2f, 0.21f, 0.26f));
-            var shoes = SetupUtil.Mat("Shoes", new Color(0.18f, 0.14f, 0.13f));
 
             Renderer V(Mesh m, string n, Transform p, Vector3 pos, Vector3 scale, Material mat, Quaternion? rot = null) =>
                 LowPolyMeshes.Visual(m, n, p, pos, scale, mat, rot).GetComponent<Renderer>();
 
-            foreach (float side in new[] { -1f, 1f })
+            // Pivots named like the player's bones; everything but the arms rides on the body.
+            var pivots = new Dictionary<string, Transform>();
+            foreach (var bone in new[] { "hips", "torso", "head", "upperLegL", "upperLegR", "lowerLegL", "lowerLegR" })
+                pivots[bone] = b;
+            foreach (var (side, s) in new[] { (-1f, "L"), (1f, "R") })
             {
-                V(capsule, "Leg", b, new Vector3(0.12f * side, 0.42f, 0), new Vector3(0.17f, 0.38f, 0.17f), pants);
-                V(capsule, "Shoe", b, new Vector3(0.12f * side, 0.05f, 0.05f), new Vector3(0.15f, 0.06f, 0.24f), shoes);
+                var arm = SetupUtil.Empty("Arm" + s, b, new Vector3(0.34f * side, 1.32f, 0f)).transform;
+                pivots["upperArm" + s] = arm;
+                pivots["lowerArm" + s] = arm;
             }
-            parts.Outfit.Add(V(capsule, "Torso", b, new Vector3(0, 1.12f, 0), new Vector3(0.54f, 0.33f, 0.38f), outfit));
-            foreach (float side in new[] { -1f, 1f })
-            {
-                if (armsForward)
-                {
-                    // Hands on the shoulders of whoever's in front.
-                    parts.Outfit.Add(V(capsule, "Arm", b, new Vector3(0.26f * side, 1.32f, 0.3f), new Vector3(0.13f, 0.28f, 0.13f), outfit,
-                        Quaternion.Euler(80, 0, 0)));
-                    parts.Skin.Add(V(sphere, "Hand", b, new Vector3(0.26f * side, 1.36f, 0.6f), Vector3.one * 0.12f, skin));
-                }
-                else
-                {
-                    parts.Outfit.Add(V(capsule, "Arm", b, new Vector3(0.34f * side, 1.08f, 0.02f), new Vector3(0.13f, 0.27f, 0.13f), outfit,
-                        Quaternion.Euler(0, 0, 10 * side)));
-                    parts.Skin.Add(V(sphere, "Hand", b, new Vector3(0.39f * side, 0.8f, 0.04f), Vector3.one * 0.12f, skin));
-                }
-            }
-            parts.Skin.Add(V(sphere, "Head", b, new Vector3(0, 1.66f, 0), Vector3.one * 0.44f, skin));
 
+            var pieces = CharacterKit.Spawn(b, out var model);
+            foreach (var (piece, bone) in CharacterKit.BoneOf)
+            {
+                if (!pieces.TryGetValue(piece, out var t)) continue;
+                var r = CharacterKit.Move(t, pivots[bone]);
+                if (CharacterKit.IsShirt(piece)) { r.sharedMaterial = outfit; parts.Outfit.Add(r); }
+                else if (CharacterKit.IsSkin(piece)) { r.sharedMaterial = skin; parts.Skin.Add(r); }
+                else if (CharacterKit.IsTrousers(piece)) r.sharedMaterial = pants;
+            }
+            CharacterKit.Discard(model);
+            if (armsForward)
+                foreach (var s in new[] { "L", "R" })
+                    pivots["upperArm" + s].localRotation = Quaternion.Euler(-80f, 0f, 0f); // hands on the shoulders in front
+
+            // Face: googly eyes over the nose, a little mouth under it.
             var white = SetupUtil.Mat("EyeWhite", Color.white, 0.4f);
             foreach (float side in new[] { -1f, 1f })
             {
-                V(sphere, "Eye", b, new Vector3(0.09f * side, 1.71f, 0.18f), new Vector3(0.11f, 0.12f, 0.08f), white);
-                V(sphere, "Pupil", b, new Vector3(0.09f * side + 0.012f, 1.7f, 0.22f), new Vector3(0.05f, 0.05f, 0.03f), Ink);
+                V(sphere, "Eye", b, new Vector3(0.09f * side, 1.63f, 0.185f), new Vector3(0.11f, 0.12f, 0.08f), white);
+                V(sphere, "Pupil", b, new Vector3(0.09f * side + 0.012f, 1.62f, 0.226f), new Vector3(0.05f, 0.05f, 0.03f), Ink);
             }
-            V(capsule, "Mouth", b, new Vector3(0, 1.56f, 0.2f), new Vector3(0.1f, 0.018f, 0.03f), Ink, Quaternion.Euler(0, 0, 90));
+            V(capsule, "Mouth", b, new Vector3(0, 1.42f, 0.165f), new Vector3(0.1f, 0.018f, 0.03f), Ink); // a flat little smile
 
-            // Hats (the guest picks one, or none).
-            var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.84f, 0));
+            // Hats (the guest picks one, or none), sitting on top of the head.
+            var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.775f, 0));
             V(cyl, "Brim", topHat.transform, Vector3.zero, new Vector3(0.38f, 0.01f, 0.38f), Ink);
             V(cyl, "Crown", topHat.transform, new Vector3(0, 0.11f, 0), new Vector3(0.26f, 0.11f, 0.26f), Ink);
+            V(cyl, "Band", topHat.transform, new Vector3(0, 0.03f, 0), new Vector3(0.265f, 0.02f, 0.265f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             parts.Hats.Add(topHat);
 
-            var partyHat = SetupUtil.Empty("Hat_Party", b, new Vector3(0.04f, 1.84f, 0));
+            var partyHat = SetupUtil.Empty("Hat_Party", b, new Vector3(0.04f, 1.775f, 0));
             partyHat.transform.localRotation = Quaternion.Euler(0, 0, -12);
             V(cyl, "Cone", partyHat.transform, new Vector3(0, 0.09f, 0), new Vector3(0.14f, 0.09f, 0.14f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             V(sphere, "Pom", partyHat.transform, new Vector3(0, 0.2f, 0), Vector3.one * 0.07f, SetupUtil.Mat("PartyGold", Palette.PartyGold));
             parts.Hats.Add(partyHat);
 
-            var bow = SetupUtil.Empty("Hat_Bow", b, new Vector3(0.12f, 1.85f, 0.04f));
+            var bow = SetupUtil.Empty("Hat_Bow", b, new Vector3(0.12f, 1.785f, 0.04f));
             V(sphere, "BowL", bow.transform, new Vector3(-0.05f, 0, 0), new Vector3(0.1f, 0.07f, 0.04f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             V(sphere, "BowR", bow.transform, new Vector3(0.05f, 0, 0), new Vector3(0.1f, 0.07f, 0.04f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             parts.Hats.Add(bow);

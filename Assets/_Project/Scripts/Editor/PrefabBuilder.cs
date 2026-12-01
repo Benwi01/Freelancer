@@ -190,17 +190,12 @@ namespace Freelancer.EditorTools
         }
 
         /// <summary>
-        /// Low-poly jointed body. Each bone is a ragdoll part (kinematic until knocked down) with
-        /// its visuals as children. Feet at 0, eyes at 1.6, top of the head about 1.8.
+        /// Jointed body. Each bone is a ragdoll part (kinematic until knocked down); its visuals are
+        /// the modelled pieces from Character.fbx (see CharacterKit) dropped onto it. Feet at 0, eyes
+        /// at 1.6, top of the head about 1.8.
         /// </summary>
         static PlayerRig BuildPlayerBody(Transform parent)
         {
-            var shirt = SetupUtil.Mat("PlayerShirt", Color.white);
-            var skin = SetupUtil.Mat("Skin", new Color(0.96f, 0.78f, 0.62f));
-            var pants = SetupUtil.Mat("Pants", new Color(0.26f, 0.32f, 0.45f));
-            var shoes = SetupUtil.Mat("Shoes", new Color(0.18f, 0.14f, 0.13f));
-            Mesh capsule = LowPolyMeshes.Capsule, sphere = LowPolyMeshes.Sphere;
-
             var rig = new PlayerRig { Root = SetupUtil.Empty("Body", parent, Vector3.zero).transform };
 
             Transform Bone(string name, string field, Transform boneParent, Vector3 localPos)
@@ -210,29 +205,20 @@ namespace Freelancer.EditorTools
                 return t;
             }
 
-            void Vis(Mesh mesh, string name, Transform bone, Vector3 pos, Vector3 scale, Material mat, bool tint = false)
-            {
-                var r = LowPolyMeshes.Visual(mesh, name, bone, pos, scale, mat).GetComponent<Renderer>();
-                if (tint) rig.Tinted.Add(r);
-            }
-
             Rigidbody Last() => rig.Parts[rig.Parts.Count - 1];
 
             // Core
             var hips = Bone("Hips", "hips", rig.Root, new Vector3(0, 0.82f, 0));
-            Vis(capsule, "Pelvis", hips, new Vector3(0, -0.02f, 0), new Vector3(0.42f, 0.13f, 0.3f), pants);
             Part(rig, hips, 7f, null, Box(hips, new Vector3(0, -0.02f, 0), new Vector3(0.4f, 0.24f, 0.28f)),
                 Vector3.up, 0, 0, 0);
             var hipsPart = Last();
 
             var torso = Bone("Torso", "torso", hips, new Vector3(0, 0.06f, 0));
-            Vis(capsule, "Chest", torso, new Vector3(0, 0.25f, 0), new Vector3(0.54f, 0.29f, 0.38f), shirt, tint: true);
             Part(rig, torso, 9f, hipsPart, Capsule(torso, new Vector3(0, 0.25f, 0), 0.22f, 0.58f),
                 Vector3.up, -15, 15, 25);
             var torsoPart = Last();
 
             var head = Bone("Head", "head", torso, new Vector3(0, 0.5f, 0));
-            Vis(sphere, "Skull", head, new Vector3(0, 0.2f, 0), Vector3.one * 0.46f, skin);
             Part(rig, head, 3.5f, torsoPart, Sphere(head, new Vector3(0, 0.2f, 0), 0.23f),
                 Vector3.up, -30, 30, 35);
 
@@ -241,13 +227,10 @@ namespace Freelancer.EditorTools
             {
                 string s = side < 0 ? "L" : "R";
                 var upper = Bone("UpperArm" + s, "upperArm" + s, torso, new Vector3(0.34f * side, 0.44f, 0));
-                Vis(capsule, "Sleeve", upper, new Vector3(0, -0.14f, 0), new Vector3(0.15f, 0.16f, 0.15f), shirt, tint: true);
                 Part(rig, upper, 1.6f, torsoPart, Capsule(upper, new Vector3(0, -0.15f, 0), 0.07f, 0.34f),
                     Vector3.up, -40, 40, 75);
 
                 var lower = Bone("LowerArm" + s, "lowerArm" + s, upper, new Vector3(0, -0.29f, 0));
-                Vis(capsule, "Forearm", lower, new Vector3(0, -0.12f, 0), new Vector3(0.12f, 0.14f, 0.12f), skin);
-                Vis(sphere, "Hand", lower, new Vector3(0, -0.29f, 0), Vector3.one * 0.15f, skin);
                 Part(rig, lower, 1.1f, Last(), Capsule(lower, new Vector3(0, -0.17f, 0), 0.07f, 0.4f),
                     Vector3.right, -70, 70, 8);
             }
@@ -257,74 +240,66 @@ namespace Freelancer.EditorTools
             {
                 string s = side < 0 ? "L" : "R";
                 var upper = Bone("UpperLeg" + s, "upperLeg" + s, hips, new Vector3(0.12f * side, -0.05f, 0));
-                Vis(capsule, "Thigh", upper, new Vector3(0, -0.18f, 0), new Vector3(0.18f, 0.2f, 0.18f), pants);
                 Part(rig, upper, 3f, hipsPart, Capsule(upper, new Vector3(0, -0.18f, 0), 0.085f, 0.4f),
                     Vector3.up, -20, 20, 50);
 
                 var lower = Bone("LowerLeg" + s, "lowerLeg" + s, upper, new Vector3(0, -0.37f, 0));
-                Vis(capsule, "Shin", lower, new Vector3(0, -0.17f, 0), new Vector3(0.15f, 0.18f, 0.15f), pants);
-                SetupUtil.Visual(PrimitiveType.Cube, "Shoe", lower, new Vector3(0, -0.36f, 0.05f),
-                    new Vector3(0.15f, 0.09f, 0.27f), shoes);
                 Part(rig, lower, 2.5f, Last(), Capsule(lower, new Vector3(0, -0.2f, 0), 0.08f, 0.44f),
                     Vector3.right, -70, 70, 8);
             }
 
-            BuildCosmetics(rig, head, torso);
+            // Visuals: the modelled body, each piece onto its bone (the rig is still in rest pose here).
+            var pieces = CharacterKit.Spawn(rig.Root, out var model);
+            var bones = new Dictionary<string, Transform>();
+            foreach (var (field, bone) in rig.Bones) bones[field] = bone;
+            foreach (var (piece, boneName) in CharacterKit.BoneOf)
+            {
+                if (!pieces.TryGetValue(piece, out var t)) continue;
+                var r = CharacterKit.Move(t, bones[boneName]);
+                if (CharacterKit.IsShirt(piece)) rig.Tinted.Add(r);
+            }
+
+            BuildCosmetics(rig, head, torso, pieces);
+            CharacterKit.Discard(model);
             return rig;
         }
 
         /// <summary>
         /// Every cosmetic option as a variant object (PlayerAppearance switches one on per slot).
-        /// The order must match the option names in PlayerLook.
+        /// The order must match the option names in PlayerLook. Hats and the vest are modelled (from
+        /// <paramref name="pieces"/>); the googly eyes and mouths are built here.
         /// </summary>
-        static void BuildCosmetics(PlayerRig rig, Transform head, Transform torso)
+        static void BuildCosmetics(PlayerRig rig, Transform head, Transform torso, Dictionary<string, Transform> pieces)
         {
-            var tintable = SetupUtil.Mat("PlayerShirt", Color.white);
-            var pompom = SetupUtil.Mat("Pompom", new Color(0.97f, 0.96f, 0.92f));
-            var white = SetupUtil.Mat("CapLogo", new Color(0.98f, 0.98f, 0.97f));
-            var hardHat = SetupUtil.Mat("HardHat", new Color(0.98f, 0.78f, 0.12f), 0.5f);
             var eyeWhite = SetupUtil.Mat("EyeWhite", new Color(0.97f, 0.97f, 0.95f), 0.55f);
             var pupil = SetupUtil.Mat("Eyes", new Color(0.08f, 0.08f, 0.1f), 0.6f);
             var lid = SetupUtil.Mat("Eyelid", new Color(0.9f, 0.7f, 0.56f));
             var mouth = SetupUtil.Mat("Mouth", new Color(0.3f, 0.08f, 0.1f));
-            var vest = SetupUtil.Mat("HiVis", new Color(1f, 0.5f, 0.08f));
-            var reflective = SetupUtil.Mat("Reflective", new Color(0.86f, 0.9f, 0.93f), 0.85f);
-            Mesh sphere = LowPolyMeshes.Sphere, cylinder = LowPolyMeshes.Cylinder, dome = LowPolyMeshes.Hemisphere,
-                capsule = LowPolyMeshes.Capsule;
+            Mesh sphere = LowPolyMeshes.Sphere, dome = LowPolyMeshes.Hemisphere, capsule = LowPolyMeshes.Capsule;
 
             Transform Group(string name, Transform parent) => SetupUtil.Empty(name, parent, Vector3.zero).transform;
 
-            void Vis(Mesh mesh, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat,
-                bool tint = false, Vector3? euler = null)
+            void Vis(Mesh mesh, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, Vector3? euler = null) =>
+                LowPolyMeshes.Visual(mesh, name, parent, pos, scale, mat, Quaternion.Euler(euler ?? Vector3.zero));
+
+            // A modelled variant: every piece starting with prefix, grouped under the bone.
+            GameObject Modelled(string group, string prefix, Transform bone, params string[] tinted)
             {
-                var r = LowPolyMeshes.Visual(mesh, name, parent, pos, scale, mat,
-                    Quaternion.Euler(euler ?? Vector3.zero)).GetComponent<Renderer>();
-                if (tint) rig.Tinted.Add(r);
+                var g = Group(group, bone);
+                foreach (var kv in pieces)
+                {
+                    if (!kv.Key.StartsWith(prefix)) continue;
+                    var r = CharacterKit.Move(kv.Value, g);
+                    foreach (var t in tinted)
+                        if (kv.Key.StartsWith(t)) { rig.Tinted.Add(r); break; }
+                }
+                return g.gameObject;
             }
 
             // ----- Hats: Beanie, GigGrabber cap, Hard hat, No hat -----
-            var beanie = Group("Hat_Beanie", head);
-            Vis(sphere, "Beanie", beanie, new Vector3(0, 0.29f, -0.01f), new Vector3(0.49f, 0.36f, 0.49f), tintable, true);
-            Vis(cylinder, "Cuff", beanie, new Vector3(0, 0.27f, -0.01f), new Vector3(0.5f, 0.035f, 0.5f), tintable, true);
-            Vis(sphere, "Pompom", beanie, new Vector3(0, 0.49f, -0.01f), Vector3.one * 0.13f, pompom);
-            rig.Hats.Add(beanie.gameObject);
-
-            var cap = Group("Hat_Cap", head);
-            Vis(dome, "Crown", cap, new Vector3(0, 0.26f, -0.01f), new Vector3(0.5f, 0.42f, 0.5f), tintable, true);
-            Vis(cylinder, "Brim", cap, new Vector3(0, 0.27f, 0.21f), new Vector3(0.36f, 0.014f, 0.32f), tintable, true,
-                new Vector3(-6f, 0, 0));
-            Vis(sphere, "Button", cap, new Vector3(0, 0.47f, -0.01f), Vector3.one * 0.05f, white);
-            Vis(capsule, "Logo", cap, new Vector3(0, 0.34f, 0.215f), new Vector3(0.1f, 0.035f, 0.02f), white,
-                euler: new Vector3(-30f, 0, 0f));
-            rig.Hats.Add(cap.gameObject);
-
-            var hard = Group("Hat_HardHat", head);
-            Vis(dome, "Shell", hard, new Vector3(0, 0.25f, 0), new Vector3(0.53f, 0.46f, 0.53f), hardHat);
-            Vis(cylinder, "Rim", hard, new Vector3(0, 0.255f, 0.02f), new Vector3(0.62f, 0.012f, 0.66f), hardHat);
-            Vis(capsule, "Ridge", hard, new Vector3(0, 0.46f, 0), new Vector3(0.06f, 0.2f, 0.06f), hardHat,
-                euler: new Vector3(90f, 0, 0));
-            rig.Hats.Add(hard.gameObject);
-
+            rig.Hats.Add(Modelled("Hat_Beanie", "Beanie_", head, "Beanie_Dome", "Beanie_Cuff", "Beanie_Rib"));
+            rig.Hats.Add(Modelled("Hat_Cap", "Cap_", head, "Cap_Crown", "Cap_Brim"));
+            rig.Hats.Add(Modelled("Hat_HardHat", "HardHat_", head));
             rig.Hats.Add(null); // no hat
 
             // ----- Eyes: Derpy, Googly, Grumpy, Tired -----
@@ -356,14 +331,14 @@ namespace Freelancer.EditorTools
                 rig.EyeSets.Add(set.gameObject);
             }
 
-            // ----- Mouths: Grin, Ooh, None -----  (on the lower face, tilted to follow the head)
+            // ----- Mouths: Grin, Ooh, None -----  (under the nose, tilted to follow the face)
             var grin = Group("Mouth_Grin", head);
-            Vis(capsule, "Grin", grin, new Vector3(0.015f, 0.055f, 0.172f), new Vector3(0.026f, 0.05f, 0.03f), mouth,
+            Vis(capsule, "Grin", grin, new Vector3(0.015f, 0.045f, 0.172f), new Vector3(0.026f, 0.05f, 0.03f), mouth,
                 euler: new Vector3(40f, 0f, 98f));
             rig.Mouths.Add(grin.gameObject);
 
             var ooh = Group("Mouth_Ooh", head);
-            Vis(sphere, "Ooh", ooh, new Vector3(0.02f, 0.05f, 0.175f), new Vector3(0.05f, 0.064f, 0.03f), mouth,
+            Vis(sphere, "Ooh", ooh, new Vector3(0.02f, 0.04f, 0.175f), new Vector3(0.05f, 0.064f, 0.03f), mouth,
                 euler: new Vector3(40f, 0f, 0f));
             rig.Mouths.Add(ooh.gameObject);
 
@@ -371,11 +346,7 @@ namespace Freelancer.EditorTools
 
             // ----- Outfits: Sweater (the plain shirt), Hi-vis vest -----
             rig.Outfits.Add(null);
-            var vestGroup = Group("Outfit_Vest", torso);
-            Vis(capsule, "Vest", vestGroup, new Vector3(0, 0.24f, 0), new Vector3(0.565f, 0.28f, 0.4f), vest);
-            Vis(cylinder, "StripeLow", vestGroup, new Vector3(0, 0.14f, 0), new Vector3(0.585f, 0.022f, 0.42f), reflective);
-            Vis(cylinder, "StripeHigh", vestGroup, new Vector3(0, 0.28f, 0), new Vector3(0.585f, 0.022f, 0.42f), reflective);
-            rig.Outfits.Add(vestGroup.gameObject);
+            rig.Outfits.Add(Modelled("Outfit_Vest", "Vest_", torso));
         }
 
         /// <summary>Make a bone a ragdoll part: kinematic rigidbody, disabled collider, joint to its parent part.</summary>
