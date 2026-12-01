@@ -248,15 +248,16 @@ namespace Freelancer.EditorTools
                     Vector3.right, -70, 70, 8);
             }
 
-            // Visuals: the one-piece skinned body on the ragdoll bones (the rig is still in rest
-            // pose here), plus the little rigid extras.
+            // Visuals: the modelled body, each piece onto its bone (the rig is still in rest pose here).
             var pieces = CharacterKit.Spawn(rig.Root, out var model);
             var bones = new Dictionary<string, Transform>();
             foreach (var (field, bone) in rig.Bones) bones[field] = bone;
-            var skins = CharacterKit.BindSkin(model, rig.Root, bones);
-            rig.Tinted.Add(skins[CharacterKit.Shirt]);
             foreach (var (piece, boneName) in CharacterKit.BoneOf)
-                if (pieces.TryGetValue(piece, out var t)) CharacterKit.Move(t, bones[boneName]);
+            {
+                if (!pieces.TryGetValue(piece, out var t)) continue;
+                var r = CharacterKit.Move(t, bones[boneName]);
+                if (CharacterKit.IsShirt(piece)) rig.Tinted.Add(r);
+            }
 
             BuildCosmetics(rig, head, torso, pieces);
             CharacterKit.Discard(model);
