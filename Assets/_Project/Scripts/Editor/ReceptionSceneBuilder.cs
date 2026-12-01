@@ -745,7 +745,7 @@ namespace Freelancer.EditorTools
             var parts = PrefabBuilder.BuildNpc(go.transform,
                 SetupUtil.Mat("DecoGuest_" + ColorUtility.ToHtmlStringRGB(outfit), outfit),
                 SetupUtil.Mat("DancerSkin" + skin % 3, skins[skin % 3]), armsForward: false);
-            if (hat >= 0 && hat < parts.Hats.Count) parts.Hats[hat].SetActive(true);
+            parts.WearHat(hat);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0, 0.95f, 0);
             col.height = 1.9f;

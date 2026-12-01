@@ -33,6 +33,8 @@ namespace Freelancer
         [SerializeField] Renderer[] outfitRenderers;
         [SerializeField] Renderer[] skinRenderers;
         [SerializeField] GameObject[] hats;
+        [Tooltip("Per hat: whether it covers the hair (then the guest shows no hair under it).")]
+        [SerializeField] bool[] hatHidesHair;
         [Tooltip("Hair per NpcStyle hair style (empty = bald), and the renderers painted in the hair colour (hair, eyebrows).")]
         [SerializeField] GameObject[] hairs;
         [SerializeField] Renderer[] hairRenderers;
@@ -116,6 +118,7 @@ namespace Freelancer
 
             // Hair, hair colour and outfit (casual, suit or dress).
             NpcStyle.Pick(NpcStyle.FromLook((byte)look), out int hair, out int hairColor, out int outfit);
+            if (hat >= 0 && hatHidesHair != null && hat < hatHidesHair.Length && hatHidesHair[hat]) hair = -1; // under the hat
             if (hairs != null)
                 for (int i = 0; i < hairs.Length; i++) if (hairs[i] != null) hairs[i].SetActive(i == hair);
             m_Block.SetColor("_BaseColor", NpcStyle.HairColors[hairColor]);

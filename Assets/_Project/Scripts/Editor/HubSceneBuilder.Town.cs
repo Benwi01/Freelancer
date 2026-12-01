@@ -151,7 +151,7 @@ namespace Freelancer.EditorTools
                 m.transform.localRotation = Quaternion.Euler(0f, 180f + (i - 1) * 20f, 0f);
                 var parts = PrefabBuilder.BuildNpc(m.transform, M("Outfit" + i, outfits[i]), skin, armsForward: false,
                     variant: NpcStyle.Variant(NpcStyle.Bald, 0, i)); // casual, suit, dress
-                parts.Hats[i].SetActive(true);
+                parts.WearHat(i);
                 foreach (var t in m.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true;
                 Vis(LowPolyMeshes.Cylinder, "Stand", b, new Vector3(8.1f + i * 1.7f, 0.06f, NorthFront + 0.75f), new Vector3(0.5f, 0.03f, 0.5f), Metal);
             }
@@ -356,7 +356,7 @@ namespace Freelancer.EditorTools
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var parts = PrefabBuilder.BuildNpc(go.transform, M("DecoGuest_" + ColorUtility.ToHtmlStringRGB(outfit), outfit),
                 M("DancerSkin" + skin % 3, skins[skin % 3]), armsForward: false);
-            if (hat >= 0 && hat < parts.Hats.Count) parts.Hats[hat].SetActive(true);
+            parts.WearHat(hat);
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 0.95f, 0f);
             col.height = 1.9f;

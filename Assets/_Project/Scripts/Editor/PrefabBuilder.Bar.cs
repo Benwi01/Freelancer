@@ -221,6 +221,21 @@ namespace Freelancer.EditorTools
             /// <summary>Parts that depend on the outfit, and which outfits show them (NpcStyle bit mask).</summary>
             public readonly List<GameObject> StyleParts = new();
             public readonly List<int> StyleMasks = new();
+
+            /// <summary>Which hats cover the hair (the top hat and party hat do; the bow sits on it).</summary>
+            public static readonly bool[] HatHidesHair = { true, true, false };
+
+            /// <summary>Put a hat on a person whose look is already fixed; hair it covers goes.</summary>
+            public void WearHat(int hat)
+            {
+                if (hat < 0 || hat >= Hats.Count) return;
+                Hats[hat].SetActive(true);
+                if (!HatHidesHair[hat]) return;
+                var hair = new List<GameObject>();
+                foreach (Transform c in Body) if (c.name.StartsWith("Hair_")) hair.Add(c.gameObject);
+                foreach (var h in hair) Object.DestroyImmediate(h);
+                HairRenderers.RemoveAll(r => r == null);
+            }
         }
 
         /// <summary>
@@ -404,6 +419,9 @@ namespace Freelancer.EditorTools
             SetObjects(so.FindProperty("outfitRenderers"), parts.Outfit.ToArray());
             SetObjects(so.FindProperty("skinRenderers"), parts.Skin.ToArray());
             SetObjects(so.FindProperty("hats"), parts.Hats.ToArray());
+            var hides = so.FindProperty("hatHidesHair");
+            hides.arraySize = NpcParts.HatHidesHair.Length;
+            for (int i = 0; i < NpcParts.HatHidesHair.Length; i++) hides.GetArrayElementAtIndex(i).boolValue = NpcParts.HatHidesHair[i];
             SetObjects(so.FindProperty("hairs"), parts.Hairs.ToArray());
             SetObjects(so.FindProperty("hairRenderers"), parts.HairRenderers.ToArray());
             SetObjects(so.FindProperty("styleParts"), parts.StyleParts.ToArray());
@@ -437,8 +455,8 @@ namespace Freelancer.EditorTools
                 var parts = BuildNpc(d.transform, SetupUtil.Mat("Dancer" + i, k_DancerOutfits[i]),
                     SetupUtil.Mat("DancerSkin" + i % 3, new[] { new Color(0.98f, 0.84f, 0.7f), new Color(0.75f, 0.55f, 0.4f), new Color(0.5f, 0.35f, 0.25f) }[i % 3]),
                     armsForward: i > 0, variant: NpcStyle.Variant(i * 3 % NpcStyle.HairStyles, i * 2 % 5, i % NpcStyle.Outfits));
-                if (i == 0) parts.Hats[1].SetActive(true);   // the leader wears the party hat
-                if (i == 3) parts.Hats[0].SetActive(true);
+                if (i == 0) parts.WearHat(1);   // the leader wears the party hat
+                if (i == 3) parts.WearHat(0);
                 var col = d.AddComponent<CapsuleCollider>();
                 col.center = new Vector3(0, 0.95f, 0);
                 col.height = 1.9f;
