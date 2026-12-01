@@ -24,6 +24,7 @@ namespace Freelancer.EditorTools
             (new Vector3(-4.6f, 1.65f, 6.3f), new Vector3(-2f, 1.1f, 4.9f)),     // ground hall door
             (new Vector3(-4.1f, 1.7f, 1.3f), new Vector3(-4.2f, 1.9f, 4f)),      // front door close-up
             (new Vector3(16f, 14f, -18f), new Vector3(0f, 3f, 4f)),             // overview
+            (new Vector3(0.35f, 1.45f, -6.5f), new Vector3(0f, 1.05f, -8.4f)),  // the cake, close up in the van
         };
 
         static readonly (Vector3 pos, Vector3 lookAt)[] k_HubViews =
