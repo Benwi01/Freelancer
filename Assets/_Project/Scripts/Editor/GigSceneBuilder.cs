@@ -82,7 +82,6 @@ namespace Freelancer.EditorTools
         static void BuildVan()
         {
             var van = VanKit.Place(Group("Van"), "BakeryVan", new Vector3(0f, 0f, -6.5f), 180f);
-            VanKit.SideLabel(van, "FRESH CAKES (MOSTLY)", 1.75f, VanKit.CargoMidZ, 0.17f, s_Trim.color);
             VanKit.SideLabel(van, "GigGrabber", 0.98f, 3.65f, 0.09f, Palette.PartyWhite);
         }
 

@@ -6,8 +6,9 @@ namespace Freelancer.EditorTools
 {
     /// <summary>
     /// The crew's GigGrabber van, from the modelled van (Art/Props/GigVan.fbx, made in
-    /// SourceArt/GigVan.blend): box body with the rear doors open, cab, wheels, the orange stripe,
-    /// and a ramp down from the cargo floor. Its "_Collider" boxes become the colliders.
+    /// SourceArt/GigVan.blend): box body with the rear doors open, rounded cab with grille, lights and
+    /// wipers, wheels with rims and flared arches, roof rails and light bar, the orange stripe, and a
+    /// ramp down from the cargo floor. Its "_Collider" boxes become the colliders.
     ///
     /// Placed by its rear: the origin is the back edge of the cargo floor at ground level, and the
     /// van faces +Z from there. The cargo bay is 3 m long (z 0..3), 2 m wide inside, floor at y 0.6;
@@ -47,6 +48,9 @@ namespace Freelancer.EditorTools
                          ("M_Van_Taillight", SetupUtil.Emissive("Taillight", Palette.Taillight, 1.6f)),
                          ("M_Van_Ramp", SetupUtil.Mat("VanRamp", new Color(0.6f, 0.62f, 0.66f), 0.55f)),
                          ("M_Van_CargoFloor", SetupUtil.Mat("VanCargoFloor", new Color(0.45f, 0.4f, 0.35f))),
+                         ("M_Van_Rubber", SetupUtil.Mat("VanRubber", new Color(0.09f, 0.09f, 0.1f), 0.2f)),
+                         ("M_Van_Amber", SetupUtil.Emissive("VanAmber", new Color(1f, 0.55f, 0.1f), 1.4f)),
+                         ("M_Van_InteriorLight", SetupUtil.Emissive("VanInteriorLight", new Color(1f, 0.96f, 0.86f), 1.5f)),
                      })
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), name), mat);
             importer.SaveAndReimport();

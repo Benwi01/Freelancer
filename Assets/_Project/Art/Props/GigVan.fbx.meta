@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Van_Amber
+    second: {fileID: 2100000, guid: e4d31ded51283d64cb7feec5c640e4b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Van_CargoFloor
     second: {fileID: 2100000, guid: f7d98fd86a73d2a449d4a30636aeecda, type: 2}
   - first:
@@ -27,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Van_InteriorLight
+    second: {fileID: 2100000, guid: 1b550bc5665c50a4382a3075c2ca8fc7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Van_Orange
     second: {fileID: 2100000, guid: d5aed4a8f3c35a640ab84abeece61a06, type: 2}
   - first:
@@ -34,6 +44,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Van_Ramp
     second: {fileID: 2100000, guid: 2634af759b7ebb74ea54d0a0bbf19d97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Van_Rubber
+    second: {fileID: 2100000, guid: e1c8159426b4c334bb058006d51db031, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
