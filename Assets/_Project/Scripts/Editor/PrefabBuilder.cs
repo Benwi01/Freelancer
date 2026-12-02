@@ -248,10 +248,14 @@ namespace Freelancer.EditorTools
                     Vector3.right, -70, 70, 8);
             }
 
-            // Visuals: the modelled body, each piece onto its bone (the rig is still in rest pose here).
+            // Visuals: the modelled body, each piece onto its bone (the rig is still in rest pose
+            // here); the one-piece shirt is skinned to the torso and upper arms.
             var pieces = CharacterKit.Spawn(rig.Root, out var model);
             var bones = new Dictionary<string, Transform>();
             foreach (var (field, bone) in rig.Bones) bones[field] = bone;
+            var skins = CharacterKit.BindSkin(model, rig.Root, bones);
+            rig.Tinted.Add(skins[CharacterKit.Shirt]);
+            Object.DestroyImmediate(skins[CharacterKit.Jacket].gameObject); // NPC suits only
             foreach (var (piece, boneName) in CharacterKit.BoneOf)
             {
                 if (!pieces.TryGetValue(piece, out var t)) continue;

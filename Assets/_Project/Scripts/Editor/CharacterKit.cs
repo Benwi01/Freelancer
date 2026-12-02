@@ -14,13 +14,20 @@ namespace Freelancer.EditorTools
     {
         public const string ModelPath = SetupUtil.Root + "/Art/Props/Character.fbx";
 
+        /// <summary>
+        /// The shirt (and the suit jacket) are one skinned low-poly mesh each, so the sleeves grow
+        /// out of the body with no seam. Their skeleton uses the game's bone names; <see cref="BindSkin"/>
+        /// hangs each model bone under the matching ragdoll bone (or NPC pivot).
+        /// </summary>
+        public const string Shirt = "Body_Shirt", Jacket = "Body_Jacket";
+        public static readonly string[] BoneNames = { "hips", "torso", "upperArmL", "upperArmR" };
+
         /// <summary>Which bone each body piece rides on (player bones; NPCs use the same names for their pivots).</summary>
         public static readonly Dictionary<string, string> BoneOf = new()
         {
             ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips", ["BackPocketL"] = "hips", ["BackPocketR"] = "hips",
-            ["Chest"] = "torso", ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
+            ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
             ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head",
-            ["SleeveL"] = "upperArmL", ["SleeveR"] = "upperArmR",      // sleeve with its shoulder cap and cuff
             ["ForearmL"] = "lowerArmL", ["ForearmR"] = "lowerArmR",  // forearm and hand in one piece
             ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
             ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
@@ -31,8 +38,7 @@ namespace Freelancer.EditorTools
 
         /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
         public static bool IsShirt(string piece) =>
-            piece == "Chest" || piece == "Collar" || piece == "Hem" || piece == "Pocket" ||
-            piece.StartsWith("Sleeve");
+            piece == "Collar" || piece == "Hem" || piece == "Pocket";
 
         public static bool IsSkin(string piece) =>
             piece == "Head" || piece == "Nose" || piece.StartsWith("Ear") || piece == "Neck" ||
@@ -45,7 +51,6 @@ namespace Freelancer.EditorTools
         public static readonly string[] HairPieces = { "Hair_Short", "Hair_Bob", "Hair_Ponytail", "Hair_Curly" };
 
         public static string WardrobeBone(string piece) =>
-            piece == "Suit_SleeveL" ? "upperArmL" : piece == "Suit_SleeveR" ? "upperArmR" :
             piece.StartsWith("Dress_") ? "hips" : piece.StartsWith("Suit_") ? "torso" : null;
 
         /// <summary>Hidden under a dress (they'd poke through the skirt).</summary>
@@ -66,7 +71,7 @@ namespace Freelancer.EditorTools
             importer.globalScale = 1f;
             importer.bakeAxisConversion = true;
             importer.importAnimation = false;
-            importer.animationType = ModelImporterAnimationType.None;
+            importer.animationType = ModelImporterAnimationType.Generic; // keeps the skin and its bones
             importer.importCameras = false;
             importer.importLights = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
@@ -111,6 +116,32 @@ namespace Freelancer.EditorTools
             foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
                 pieces[f.name] = f.transform;
             return pieces;
+        }
+
+        /// <summary>
+        /// Moves the skinned shirt and jacket out of the spawned model: each model bone is hung (rest
+        /// pose kept) under the game bone of the same name, and the renderers under <paramref name="root"/>.
+        /// </summary>
+        public static Dictionary<string, SkinnedMeshRenderer> BindSkin(GameObject model, Transform root,
+            IReadOnlyDictionary<string, Transform> gameBones)
+        {
+            var modelBones = new Dictionary<string, Transform>();
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                if (System.Array.IndexOf(BoneNames, t.name) >= 0 && t.GetComponent<Renderer>() == null)
+                    modelBones[t.name] = t;
+            foreach (var (name, bone) in modelBones)
+                bone.SetParent(gameBones[name], true);
+
+            var skins = new Dictionary<string, SkinnedMeshRenderer>();
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                smr.transform.SetParent(root, true);
+                smr.rootBone = modelBones["torso"];
+                smr.updateWhenOffscreen = false;
+                smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f); // room for a sprawled ragdoll
+                skins[smr.name] = smr;
+            }
+            return skins;
         }
 
         /// <summary>Re-parent a piece, keeping where it is (the rig must be in rest pose).</summary>

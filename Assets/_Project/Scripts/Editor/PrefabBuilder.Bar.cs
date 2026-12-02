@@ -273,6 +273,12 @@ namespace Freelancer.EditorTools
             const int allButDress = (1 << NpcStyle.Casual) | (1 << NpcStyle.Suit);
 
             var pieces = CharacterKit.Spawn(b, out var model);
+            var skins = CharacterKit.BindSkin(model, b, pivots);
+            var shirt = skins[CharacterKit.Shirt];
+            shirt.sharedMaterial = outfit; parts.Outfit.Add(shirt);
+            var jacket = skins[CharacterKit.Jacket];
+            jacket.sharedMaterial = outfit; parts.Outfit.Add(jacket);
+            Style(jacket.gameObject, 1 << NpcStyle.Suit);
             foreach (var (piece, bone) in CharacterKit.BoneOf)
             {
                 if (piece.StartsWith("Hair_") || !pieces.TryGetValue(piece, out var t)) continue;
@@ -299,7 +305,7 @@ namespace Freelancer.EditorTools
                 string bone = CharacterKit.WardrobeBone(kv.Key);
                 if (bone == null) continue;
                 var r = CharacterKit.Move(kv.Value, pivots[bone]);
-                if (kv.Key == "Suit_Jacket" || kv.Key.StartsWith("Suit_Sleeve") || kv.Key == "Dress_Skirt")
+                if (kv.Key == "Dress_Skirt")
                 {
                     r.sharedMaterial = outfit;
                     parts.Outfit.Add(r);
