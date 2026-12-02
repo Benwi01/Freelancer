@@ -260,7 +260,7 @@ namespace Freelancer.EditorTools
                 pivots[bone] = b;
             foreach (var (side, s) in new[] { (-1f, "L"), (1f, "R") })
             {
-                var arm = SetupUtil.Empty("Arm" + s, b, new Vector3(0.34f * side, 1.32f, 0f)).transform;
+                var arm = SetupUtil.Empty("Arm" + s, b, new Vector3(0.31f * side, 1.25f, 0f)).transform;
                 pivots["upperArm" + s] = arm;
                 pivots["lowerArm" + s] = arm;
             }

@@ -226,11 +226,11 @@ namespace Freelancer.EditorTools
             foreach (var side in new[] { -1f, 1f })
             {
                 string s = side < 0 ? "L" : "R";
-                var upper = Bone("UpperArm" + s, "upperArm" + s, torso, new Vector3(0.34f * side, 0.44f, 0));
-                Part(rig, upper, 1.6f, torsoPart, Capsule(upper, new Vector3(0, -0.15f, 0), 0.07f, 0.34f),
+                var upper = Bone("UpperArm" + s, "upperArm" + s, torso, new Vector3(0.31f * side, 0.37f, 0)); // shoulder ball centre
+                Part(rig, upper, 1.6f, torsoPart, Capsule(upper, new Vector3(0, -0.11f, 0), 0.08f, 0.3f),
                     Vector3.up, -40, 40, 75);
 
-                var lower = Bone("LowerArm" + s, "lowerArm" + s, upper, new Vector3(0, -0.29f, 0));
+                var lower = Bone("LowerArm" + s, "lowerArm" + s, upper, new Vector3(0, -0.22f, 0));
                 Part(rig, lower, 1.1f, Last(), Capsule(lower, new Vector3(0, -0.17f, 0), 0.07f, 0.4f),
                     Vector3.right, -70, 70, 8);
             }
