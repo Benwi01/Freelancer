@@ -245,6 +245,31 @@ namespace Freelancer
             return img;
         }
 
+        /// <summary>Soft rays fanning out from the centre (spin it for a classic game-menu burst).</summary>
+        public static RawImage CreateSunburst(string name, Transform parent, Color color, int rays = 14)
+        {
+            var img = CreateRect(name, parent).gameObject.AddComponent<RawImage>();
+            const int size = 256;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = name };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f);
+                float r = p.magnitude / (size / 2f);
+                float a = Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2f) * rays;
+                float ray = Mathf.Clamp01((Mathf.Abs(Mathf.Repeat(a, 1f) - 0.5f) * 2f - 0.45f) * 6f); // ~half the turn is ray
+                float fade = Mathf.Clamp01(1f - r) * Mathf.Clamp01(r * 6f);
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(ray * fade * fade * 255f));
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            img.texture = tex;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
         public static void SetPreferredHeight(Component c, float height)
         {
             var le = c.gameObject.GetComponent<LayoutElement>() ?? c.gameObject.AddComponent<LayoutElement>();
