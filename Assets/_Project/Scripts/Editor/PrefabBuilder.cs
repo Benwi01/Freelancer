@@ -164,10 +164,6 @@ namespace Freelancer.EditorTools
                 so.FindProperty(field).objectReferenceValue = bone;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            so = new SerializedObject(root.AddComponent<PlayerEyes>());
-            SetObjects(so.FindProperty("pupilPivots"), rig.Pupils.ToArray());
-            so.ApplyModifiedPropertiesWithoutUndo();
-
             so = new SerializedObject(ragdoll);
             so.FindProperty("bodyRoot").objectReferenceValue = rig.Root;
             SetObjects(so.FindProperty("parts"), rig.Parts.ToArray());
@@ -182,7 +178,6 @@ namespace Freelancer.EditorTools
             public readonly List<(string field, Transform bone)> Bones = new();
             public readonly List<Rigidbody> Parts = new();
             public readonly List<Renderer> Tinted = new();
-            public readonly List<Transform> Pupils = new();
             public readonly List<GameObject> Hats = new();
             public readonly List<GameObject> EyeSets = new();
             public readonly List<GameObject> Mouths = new();
@@ -192,7 +187,7 @@ namespace Freelancer.EditorTools
         /// <summary>
         /// Jointed body. Each bone is a ragdoll part (kinematic until knocked down); its visuals are
         /// the modelled pieces from Character.fbx (see CharacterKit) dropped onto it. Feet at 0, eyes
-        /// at 1.6, top of the head about 1.8.
+        /// at about 1.67, top of the head about 1.88.
         /// </summary>
         static PlayerRig BuildPlayerBody(Transform parent)
         {
@@ -219,18 +214,18 @@ namespace Freelancer.EditorTools
             var torsoPart = Last();
 
             var head = Bone("Head", "head", torso, new Vector3(0, 0.5f, 0));
-            Part(rig, head, 3.5f, torsoPart, Sphere(head, new Vector3(0, 0.2f, 0), 0.23f),
+            Part(rig, head, 3.5f, torsoPart, Sphere(head, new Vector3(0, 0.27f, 0), 0.21f),
                 Vector3.up, -30, 30, 35);
 
             // Arms (left first, then right; PlayerRagdoll expects parent-first order)
             foreach (var side in new[] { -1f, 1f })
             {
                 string s = side < 0 ? "L" : "R";
-                var upper = Bone("UpperArm" + s, "upperArm" + s, torso, new Vector3(0.31f * side, 0.37f, 0)); // shoulder ball centre
+                var upper = Bone("UpperArm" + s, "upperArm" + s, torso, new Vector3(0.25f * side, 0.35f, 0)); // shoulder ball centre
                 Part(rig, upper, 1.6f, torsoPart, Capsule(upper, new Vector3(0, -0.11f, 0), 0.08f, 0.3f),
                     Vector3.up, -40, 40, 75);
 
-                var lower = Bone("LowerArm" + s, "lowerArm" + s, upper, new Vector3(0, -0.22f, 0));
+                var lower = Bone("LowerArm" + s, "lowerArm" + s, upper, new Vector3(0, -0.2f, 0));
                 Part(rig, lower, 1.1f, Last(), Capsule(lower, new Vector3(0, -0.17f, 0), 0.07f, 0.4f),
                     Vector3.right, -70, 70, 8);
             }
@@ -271,20 +266,11 @@ namespace Freelancer.EditorTools
         /// <summary>
         /// Every cosmetic option as a variant object (PlayerAppearance switches one on per slot).
         /// The order must match the option names in PlayerLook. Hats and the vest are modelled (from
-        /// <paramref name="pieces"/>); the googly eyes and mouths are built here.
+        /// <paramref name="pieces"/>), and so are the faces.
         /// </summary>
         static void BuildCosmetics(PlayerRig rig, Transform head, Transform torso, Dictionary<string, Transform> pieces)
         {
-            var eyeWhite = SetupUtil.Mat("EyeWhite", new Color(0.97f, 0.97f, 0.95f), 0.55f);
-            var pupil = SetupUtil.Mat("Eyes", new Color(0.08f, 0.08f, 0.1f), 0.6f);
-            var lid = SetupUtil.Mat("Eyelid", new Color(0.9f, 0.7f, 0.56f));
-            var mouth = SetupUtil.Mat("Mouth", new Color(0.3f, 0.08f, 0.1f));
-            Mesh sphere = LowPolyMeshes.Sphere, dome = LowPolyMeshes.Hemisphere, capsule = LowPolyMeshes.Capsule;
-
             Transform Group(string name, Transform parent) => SetupUtil.Empty(name, parent, Vector3.zero).transform;
-
-            void Vis(Mesh mesh, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, Vector3? euler = null) =>
-                LowPolyMeshes.Visual(mesh, name, parent, pos, scale, mat, Quaternion.Euler(euler ?? Vector3.zero));
 
             // A modelled variant: every piece starting with prefix, grouped under the bone.
             GameObject Modelled(string group, string prefix, Transform bone, params string[] tinted)
@@ -306,46 +292,15 @@ namespace Freelancer.EditorTools
             rig.Hats.Add(Modelled("Hat_HardHat", "HardHat_", head));
             rig.Hats.Add(null); // no hat
 
-            // ----- Eyes: Derpy, Googly, Grumpy, Tired -----
-            // (name, centre L, size L, centre R, size R, lid: forward tilt, outer-corner droop; 0 size = no lids)
-            var eyeSets = new[]
-            {
-                ("Derpy", new Vector3(-0.1f, 0.175f, 0.162f), 0.2f, new Vector3(0.088f, 0.15f, 0.172f), 0.155f, float.NaN, 0f),
-                ("Googly", new Vector3(-0.098f, 0.17f, 0.165f), 0.19f, new Vector3(0.098f, 0.17f, 0.165f), 0.19f, float.NaN, 0f),
-                ("Grumpy", new Vector3(-0.095f, 0.165f, 0.165f), 0.18f, new Vector3(0.095f, 0.165f, 0.165f), 0.18f, 12f, -20f),
-                ("Tired", new Vector3(-0.1f, 0.17f, 0.162f), 0.2f, new Vector3(0.088f, 0.158f, 0.17f), 0.165f, 6f, 14f),
-            };
-            foreach (var (name, centerL, sizeL, centerR, sizeR, lidForward, lidDroop) in eyeSets)
-            {
-                var set = Group("Eyes_" + name, head);
-                foreach (var (s, center, size, side) in new[] { ("L", centerL, sizeL, -1f), ("R", centerR, sizeR, 1f) })
-                {
-                    Vis(sphere, "Eyeball" + s, set, center, Vector3.one * size, eyeWhite);
-                    var pivot = SetupUtil.Empty("PupilPivot" + s, set, center).transform;
-                    rig.Pupils.Add(pivot);
-                    Vis(sphere, "Pupil", pivot, new Vector3(0, 0, size * 0.465f), new Vector3(0.058f, 0.058f, 0.03f), pupil);
-                    if (!float.IsNaN(lidForward))
-                    {
-                        // A dome over the top of the eyeball. Positive droop lowers the outer corner
-                        // (tired); negative lowers the inner corner (grumpy).
-                        Vis(dome, "Eyelid" + s, set, center + Vector3.up * size * 0.12f, Vector3.one * size * 1.06f, lid,
-                            euler: new Vector3(lidForward, 0f, -side * lidDroop));
-                    }
-                }
-                rig.EyeSets.Add(set.gameObject);
-            }
+            // ----- Eyes: Dots, Wide, Grumpy, Tired (modelled dot eyes, brows and lids) -----
+            rig.EyeSets.Add(Modelled("Eyes_Dots", "FaceDots_", head));
+            rig.EyeSets.Add(Modelled("Eyes_Wide", "FaceWide_", head));
+            rig.EyeSets.Add(Modelled("Eyes_Grumpy", "FaceGrumpy_", head));
+            rig.EyeSets.Add(Modelled("Eyes_Tired", "FaceTired_", head));
 
-            // ----- Mouths: Grin, Ooh, None -----  (under the nose, tilted to follow the face)
-            var grin = Group("Mouth_Grin", head);
-            Vis(capsule, "Grin", grin, new Vector3(0.015f, 0.045f, 0.172f), new Vector3(0.026f, 0.05f, 0.03f), mouth,
-                euler: new Vector3(40f, 0f, 98f));
-            rig.Mouths.Add(grin.gameObject);
-
-            var ooh = Group("Mouth_Ooh", head);
-            Vis(sphere, "Ooh", ooh, new Vector3(0.02f, 0.04f, 0.175f), new Vector3(0.05f, 0.064f, 0.03f), mouth,
-                euler: new Vector3(40f, 0f, 0f));
-            rig.Mouths.Add(ooh.gameObject);
-
+            // ----- Mouths: Grimace, Ooh, None -----
+            rig.Mouths.Add(Modelled("Mouth_Grimace", "MouthGrimace_", head));
+            rig.Mouths.Add(Modelled("Mouth_Ooh", "MouthOoh_", head));
             rig.Mouths.Add(null); // none
 
             // ----- Outfits: Sweater (the plain shirt), Hi-vis vest -----

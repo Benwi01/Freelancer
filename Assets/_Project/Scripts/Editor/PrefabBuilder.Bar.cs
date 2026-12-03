@@ -240,7 +240,7 @@ namespace Freelancer.EditorTools
 
         /// <summary>
         /// A person for the scenery (guests, dancers, Lenny, mannequins): the modelled body from
-        /// CharacterKit in the given outfit and skin, dark trousers, googly eyes and an optional hat.
+        /// CharacterKit in the given outfit and skin, dark trousers, dot eyes and an optional hat.
         /// Feet at the parent's origin, facing +z. Only the arms have pivots: with
         /// <paramref name="armsForward"/> they reach for the shoulders of whoever's in front.
         /// </summary>
@@ -248,7 +248,7 @@ namespace Freelancer.EditorTools
         {
             var parts = new NpcParts { Body = SetupUtil.Empty("Body", parent, Vector3.zero).transform };
             var b = parts.Body;
-            Mesh capsule = LowPolyMeshes.Capsule, sphere = LowPolyMeshes.Sphere, cyl = LowPolyMeshes.Cylinder;
+            Mesh sphere = LowPolyMeshes.Sphere, cyl = LowPolyMeshes.Cylinder;
             var pants = SetupUtil.Mat("GuestPants", new Color(0.2f, 0.21f, 0.26f));
 
             Renderer V(Mesh m, string n, Transform p, Vector3 pos, Vector3 scale, Material mat, Quaternion? rot = null) =>
@@ -260,7 +260,7 @@ namespace Freelancer.EditorTools
                 pivots[bone] = b;
             foreach (var (side, s) in new[] { (-1f, "L"), (1f, "R") })
             {
-                var arm = SetupUtil.Empty("Arm" + s, b, new Vector3(0.31f * side, 1.25f, 0f)).transform;
+                var arm = SetupUtil.Empty("Arm" + s, b, new Vector3(0.25f * side, 1.23f, 0f)).transform;
                 pivots["upperArm" + s] = arm;
                 pivots["lowerArm" + s] = arm;
             }
@@ -312,34 +312,29 @@ namespace Freelancer.EditorTools
                 }
                 Style(kv.Value.gameObject, 1 << (kv.Key.StartsWith("Dress_") ? NpcStyle.Dress : NpcStyle.Suit));
             }
+            // Face: the modelled dot eyes and a little smile.
+            foreach (var kv in pieces)
+                if (kv.Key.StartsWith("FaceDots_") || kv.Key.StartsWith("MouthSmile_"))
+                    CharacterKit.Move(kv.Value, b);
             CharacterKit.Discard(model);
             if (armsForward)
                 foreach (var s in new[] { "L", "R" })
                     pivots["upperArm" + s].localRotation = Quaternion.Euler(-80f, 0f, 0f); // hands on the shoulders in front
 
-            // Face: googly eyes over the nose, a little mouth under it.
-            var white = SetupUtil.Mat("EyeWhite", Color.white, 0.4f);
-            foreach (float side in new[] { -1f, 1f })
-            {
-                V(sphere, "Eye", b, new Vector3(0.09f * side, 1.63f, 0.185f), new Vector3(0.11f, 0.12f, 0.08f), white);
-                V(sphere, "Pupil", b, new Vector3(0.09f * side + 0.012f, 1.62f, 0.226f), new Vector3(0.05f, 0.05f, 0.03f), Ink);
-            }
-            V(capsule, "Mouth", b, new Vector3(0, 1.42f, 0.165f), new Vector3(0.1f, 0.018f, 0.03f), Ink); // a flat little smile
-
             // Hats (the guest picks one, or none), sitting on top of the head.
-            var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.775f, 0));
+            var topHat = SetupUtil.Empty("Hat_TopHat", b, new Vector3(0, 1.865f, 0));
             V(cyl, "Brim", topHat.transform, Vector3.zero, new Vector3(0.38f, 0.01f, 0.38f), Ink);
             V(cyl, "Crown", topHat.transform, new Vector3(0, 0.11f, 0), new Vector3(0.26f, 0.11f, 0.26f), Ink);
             V(cyl, "Band", topHat.transform, new Vector3(0, 0.03f, 0), new Vector3(0.265f, 0.02f, 0.265f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             parts.Hats.Add(topHat);
 
-            var partyHat = SetupUtil.Empty("Hat_Party", b, new Vector3(0.04f, 1.775f, 0));
+            var partyHat = SetupUtil.Empty("Hat_Party", b, new Vector3(0.03f, 1.865f, 0));
             partyHat.transform.localRotation = Quaternion.Euler(0, 0, -12);
             V(cyl, "Cone", partyHat.transform, new Vector3(0, 0.09f, 0), new Vector3(0.14f, 0.09f, 0.14f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             V(sphere, "Pom", partyHat.transform, new Vector3(0, 0.2f, 0), Vector3.one * 0.07f, SetupUtil.Mat("PartyGold", Palette.PartyGold));
             parts.Hats.Add(partyHat);
 
-            var bow = SetupUtil.Empty("Hat_Bow", b, new Vector3(0.12f, 1.785f, 0.04f));
+            var bow = SetupUtil.Empty("Hat_Bow", b, new Vector3(0.1f, 1.855f, 0.04f));
             V(sphere, "BowL", bow.transform, new Vector3(-0.05f, 0, 0), new Vector3(0.1f, 0.07f, 0.04f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             V(sphere, "BowR", bow.transform, new Vector3(0.05f, 0, 0), new Vector3(0.1f, 0.07f, 0.04f), SetupUtil.Mat("PartyPink", Palette.PartyPink));
             parts.Hats.Add(bow);

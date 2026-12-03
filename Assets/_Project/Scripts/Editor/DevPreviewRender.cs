@@ -40,10 +40,6 @@ namespace Freelancer.EditorTools
                         new PlayerLook { Color = 5, Hat = 3, Eyes = 1, Mouth = 0, Outfit = 1 }, // no hat
                     };
                     p.GetComponent<PlayerAppearance>().Apply(looks[i]);
-                    // Pupils are posed at runtime; give them a derpy pose for the picture.
-                    foreach (var t in p.GetComponentsInChildren<Transform>())
-                        if (t.name.StartsWith("PupilPivot"))
-                            t.localRotation = Quaternion.Euler(Random.Range(-5f, 25f), Random.Range(-25f, 25f), 0);
                     var cam = p.GetComponentInChildren<Camera>(true);
                     if (cam != null) cam.gameObject.SetActive(false);
                 }

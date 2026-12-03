@@ -26,8 +26,8 @@ namespace Freelancer
             new(0.6f, 0.42f, 0.88f), new(0.97f, 0.52f, 0.75f), new(1f, 0.6f, 0.2f), new(0.2f, 0.75f, 0.7f),
         };
         public static readonly string[] HatNames = { "Beanie", "GigGrabber cap", "Hard hat", "No hat" };
-        public static readonly string[] EyeNames = { "Derpy", "Googly", "Grumpy", "Tired" };
-        public static readonly string[] MouthNames = { "Grin", "Ooh", "None" };
+        public static readonly string[] EyeNames = { "Dots", "Wide", "Grumpy", "Tired" };
+        public static readonly string[] MouthNames = { "Grimace", "Ooh", "None" };
         public static readonly string[] OutfitNames = { "Sweater", "Hi-vis vest" };
 
         public static PlayerLook Default => new() { Color = 0, Hat = 0, Eyes = 0, Mouth = 0, Outfit = 0 };

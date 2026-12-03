@@ -25,15 +25,13 @@ namespace Freelancer.EditorTools
         /// <summary>Which bone each body piece rides on (player bones; NPCs use the same names for their pivots).</summary>
         public static readonly Dictionary<string, string> BoneOf = new()
         {
-            ["Pelvis"] = "hips", ["Belt"] = "hips", ["Buckle"] = "hips", ["BackPocketL"] = "hips", ["BackPocketR"] = "hips",
+            ["Pelvis"] = "hips",
             ["Collar"] = "torso", ["Neck"] = "torso", ["Hem"] = "torso", ["Pocket"] = "torso",
             ["Head"] = "head", ["Nose"] = "head", ["EarL"] = "head", ["EarR"] = "head",
             ["ForearmL"] = "lowerArmL", ["ForearmR"] = "lowerArmR",  // forearm and hand in one piece
             ["ThighL"] = "upperLegL", ["ThighR"] = "upperLegR",
             ["ShinL"] = "lowerLegL", ["TrouserCuffL"] = "lowerLegL", ["ShoeL"] = "lowerLegL", ["SoleL"] = "lowerLegL",
-            ["LacesL"] = "lowerLegL", ["ToeCapL"] = "lowerLegL",
             ["ShinR"] = "lowerLegR", ["TrouserCuffR"] = "lowerLegR", ["ShoeR"] = "lowerLegR", ["SoleR"] = "lowerLegR",
-            ["LacesR"] = "lowerLegR", ["ToeCapR"] = "lowerLegR",
         };
 
         /// <summary>Pieces painted in the wearer's colour (the shirt).</summary>
@@ -55,7 +53,7 @@ namespace Freelancer.EditorTools
 
         /// <summary>Hidden under a dress (they'd poke through the skirt).</summary>
         public static bool HiddenByDress(string piece) =>
-            piece == "Belt" || piece == "Buckle" || piece == "Hem" || piece.StartsWith("BackPocket");
+            piece == "Hem";
 
         static GameObject s_Model;
 
@@ -80,17 +78,17 @@ namespace Freelancer.EditorTools
                          ("M_Char_Shirt", SetupUtil.Mat("PlayerShirt", Color.white)),
                          ("M_Char_Skin", SetupUtil.Mat("Skin", new Color(0.96f, 0.78f, 0.62f))),
                          ("M_Char_Pants", SetupUtil.Mat("Pants", new Color(0.26f, 0.32f, 0.45f))),
-                         ("M_Char_Shoe", SetupUtil.Mat("Shoes", new Color(0.18f, 0.14f, 0.13f))),
-                         ("M_Char_Sole", SetupUtil.Mat("ShoeSole", new Color(0.95f, 0.94f, 0.9f))),
+                         ("M_Char_Shoe", SetupUtil.Mat("Boots", new Color(0.45f, 0.26f, 0.14f))),
+                         ("M_Char_Sole", SetupUtil.Mat("BootSole", new Color(0.2f, 0.13f, 0.09f))),
+                         ("M_Char_Ink", SetupUtil.Mat("FaceInk", new Color(0.04f, 0.035f, 0.04f), 0.3f)),
+                         ("M_Char_Mouth", SetupUtil.Mat("Mouth", new Color(0.16f, 0.04f, 0.05f))),
                          ("M_Char_Belt", SetupUtil.Mat("Belt", new Color(0.2f, 0.15f, 0.12f))),
-                         ("M_Char_Buckle", SetupUtil.Mat("Brass", Palette.Brass, 0.6f)),
                          ("M_Char_Hair", SetupUtil.Mat("Hair", new Color(0.32f, 0.2f, 0.12f), 0.3f)),
                          ("M_Char_Pompom", SetupUtil.Mat("Pompom", new Color(0.97f, 0.96f, 0.92f))),
                          ("M_Char_White", SetupUtil.Mat("CapLogo", new Color(0.98f, 0.98f, 0.97f))),
                          ("M_Char_HardHat", SetupUtil.Mat("HardHat", new Color(0.98f, 0.78f, 0.12f), 0.5f)),
                          ("M_Char_Vest", SetupUtil.Mat("HiVis", new Color(1f, 0.5f, 0.08f))),
                          ("M_Char_Reflective", SetupUtil.Mat("Reflective", new Color(0.86f, 0.9f, 0.93f), 0.85f)),
-                         ("M_Char_Seam", SetupUtil.Mat("JeansSeam", new Color(0.18f, 0.22f, 0.32f))),
                          ("M_Char_ShirtWhite", SetupUtil.Mat("ShirtWhite", new Color(0.96f, 0.96f, 0.94f))),
                          ("M_Char_Tie", SetupUtil.Mat("Tie", new Color(0.75f, 0.15f, 0.2f), 0.4f)),
                      })

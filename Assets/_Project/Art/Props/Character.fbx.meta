@@ -27,6 +27,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Char_Ink
+    second: {fileID: 2100000, guid: 7a6c77a5fb24ca749b830342509d2812, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Char_Mouth
+    second: {fileID: 2100000, guid: ceb8939a5d296334a9ce808f7fe0a154, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Char_Pants
     second: {fileID: 2100000, guid: 72153d6135b118645975513e1e84dbd8, type: 2}
   - first:
@@ -58,7 +68,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: M_Char_Shoe
-    second: {fileID: 2100000, guid: cf6460ea8613c144db7c78df86f167bd, type: 2}
+    second: {fileID: 2100000, guid: f9a58885082594b48a8a38fc24012729, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -68,7 +78,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: M_Char_Sole
-    second: {fileID: 2100000, guid: 9f1c1096cf67be6419c3f8187d9b0ffb, type: 2}
+    second: {fileID: 2100000, guid: 1c75ec3f8ced6b84f9e78e0074b7c912, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
