@@ -227,7 +227,6 @@ GameObject:
   - component: {fileID: 8746723162884678504}
   - component: {fileID: 7205726062998917559}
   - component: {fileID: 5804792681531492906}
-  - component: {fileID: 5554832942576784797}
   - component: {fileID: 5684866491700877720}
   m_Layer: 0
   m_Name: Bar_Glass
@@ -415,19 +414,6 @@ MonoBehaviour:
   heldAngularDamping: 8
   keepUprightWhenHeld: 1
   uprightStrength: 18
---- !u!114 &5554832942576784797
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2989064113499641742}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df106eeb99adf454bbc3e1c67fef1ed3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Freelancer.GrabBeams
-  lineMaterial: {fileID: 2100000, guid: b8ab30c309da36c4f924f99397afb07f, type: 2}
 --- !u!114 &5684866491700877720
 MonoBehaviour:
   m_ObjectHideFlags: 0

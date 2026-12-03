@@ -68,7 +68,6 @@ GameObject:
   - component: {fileID: 7885658867464138830}
   - component: {fileID: 5603273376707315166}
   - component: {fileID: 5194130579983717106}
-  - component: {fileID: 8317671179654366104}
   - component: {fileID: 1669493704795787384}
   m_Layer: 0
   m_Name: CakeTier_Top
@@ -234,19 +233,6 @@ MonoBehaviour:
   heldAngularDamping: 3
   keepUprightWhenHeld: 0
   uprightStrength: 18
---- !u!114 &8317671179654366104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7794851999741168689}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df106eeb99adf454bbc3e1c67fef1ed3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Freelancer.GrabBeams
-  lineMaterial: {fileID: 2100000, guid: b8ab30c309da36c4f924f99397afb07f, type: 2}
 --- !u!114 &1669493704795787384
 MonoBehaviour:
   m_ObjectHideFlags: 0

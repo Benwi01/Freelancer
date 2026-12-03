@@ -405,25 +405,7 @@ namespace Freelancer.EditorTools
             so.FindProperty("displayName").stringValue = displayName;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            var beams = root.AddComponent<GrabBeams>();
-            so = new SerializedObject(beams);
-            so.FindProperty("lineMaterial").objectReferenceValue = BeamMaterial();
-            so.ApplyModifiedPropertiesWithoutUndo();
-
             root.AddComponent<ImpactKnockdown>();
-        }
-
-        static Material BeamMaterial()
-        {
-            string path = SetupUtil.MaterialsDir + "/M_GrabBeam.mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-                mat = new Material(shader);
-                AssetDatabase.CreateAsset(mat, path);
-            }
-            return mat;
         }
 
         public static GameObject Save(GameObject root, string path)
