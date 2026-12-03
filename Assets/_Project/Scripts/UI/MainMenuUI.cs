@@ -88,26 +88,9 @@ namespace Freelancer
             UiFactory.Place(character.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(580, 840), Vector2.zero);
             MenuIntro.Add(stage, new Vector2(0f, -120f), 0.25f, 0.9f);
 
-            // Logo, top left: a little tag, the wobbly name, and a strapline.
+            // Logo, top left: the wobbly name.
             const float left = 120f;
-            var tag = UiFactory.CreatePanel("Tag", root, Orange);
-            UiFactory.Round(tag, 20f);
-            UiFactory.Place(tag.rectTransform, new Vector2(0f, 1f), new Vector2(250, 40), new Vector2(left, -110));
-            var tagText = UiFactory.CreateText("Text", tag.transform, "CO-OP ODD JOBS", 20);
-            tagText.fontStyle = FontStyle.Bold;
-            UiFactory.Stretch(tagText.rectTransform);
-            MenuIntro.Add(tag.rectTransform, new Vector2(-80f, 0f), 0.05f, 0.5f);
-
             MenuTitle.Build(root, "FREELANCER", 132, Color.white, Navy, new Vector2(0f, 1f), new Vector2(left - 6, -158));
-
-            var strap = UiFactory.CreateText("Strapline", root, "Take the gig. Break the furniture. Split the pay.", 30, TextAnchor.UpperLeft);
-            strap.color = new Color(1f, 1f, 1f, 0.95f);
-            strap.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var strapShadow = strap.gameObject.AddComponent<Shadow>();
-            strapShadow.effectColor = new Color(Navy.r, Navy.g, Navy.b, 0.4f);
-            strapShadow.effectDistance = new Vector2(2, -2);
-            UiFactory.Place(strap.rectTransform, new Vector2(0f, 1f), new Vector2(800, 40), new Vector2(left + 4, -338));
-            MenuIntro.Add(strap.rectTransform, new Vector2(-60f, 0f), 0.8f, 0.6f);
 
             // Main actions, left column: big pill buttons that pop in one by one.
             var column = UiFactory.CreateColumn("Buttons", root, 18);
