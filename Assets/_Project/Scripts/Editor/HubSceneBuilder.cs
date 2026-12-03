@@ -121,40 +121,25 @@ namespace Freelancer.EditorTools
         static void BuildComputerCorner()
         {
             var g = Group("ComputerCorner");
-            var wood = M("TableWood", Palette.Wood);
             var desk = new Vector3(3.3f, 0f, 3.5f);
-            SetupUtil.Block("DeskTop", g, desk + new Vector3(0f, 0.76f, 0f), new Vector3(1.7f, 0.06f, 0.8f), wood);
-            foreach (float x in new[] { -0.78f, 0.78f })
-            foreach (float z in new[] { -0.33f, 0.33f })
-                SetupUtil.Block("DeskLeg", g, desk + new Vector3(x, 0.365f, z), new Vector3(0.06f, 0.73f, 0.06f), wood);
+            FurnitureKit.Place(g, "Desk", desk, 180f);
+            var top = desk + new Vector3(0f, 0.79f, 0f);
 
-            // Monitor facing the room (-z), showing the app.
-            Box("MonitorStand", g, desk + new Vector3(0f, 0.94f, 0.2f), new Vector3(0.1f, 0.3f, 0.1f), Metal);
-            Box("MonitorFoot", g, desk + new Vector3(0f, 0.8f, 0.2f), new Vector3(0.35f, 0.02f, 0.25f), Metal);
-            Box("Bezel", g, desk + new Vector3(0f, 1.32f, 0.22f), new Vector3(1.02f, 0.62f, 0.06f), Metal);
-            Box("Screen", g, desk + new Vector3(0f, 1.32f, 0.188f), new Vector3(0.94f, 0.54f, 0.01f),
-                SetupUtil.Emissive("Screen", Palette.Screen, 1.1f));
+            // Monitor facing the room (-z), showing the app (its screen face is at desk z + 0.188).
+            FurnitureKit.Place(g, "Monitor", top + new Vector3(0f, 0f, 0.2f), 180f, solid: false);
             Box("ScreenBar", g, desk + new Vector3(0f, 1.545f, 0.186f), new Vector3(0.94f, 0.09f, 0.008f),
                 SetupUtil.Emissive("ScreenBar", Palette.GigOrange, 0.55f));
             Label("GigGrabber", g, desk + new Vector3(-0.3f, 1.545f, 0.18f), Quaternion.identity, 0.045f, Palette.PartyWhite);
             Label("1 new gig near you!", g, desk + new Vector3(0f, 1.36f, 0.18f), Quaternion.identity, 0.05f, Palette.Trim);
             Label("Wedding Cake Delivery  -  $120", g, desk + new Vector3(0f, 1.22f, 0.18f), Quaternion.identity, 0.032f, Palette.Trim);
 
-            Box("Keyboard", g, desk + new Vector3(0f, 0.805f, -0.15f), new Vector3(0.6f, 0.03f, 0.2f), Metal);
-            Box("Mouse", g, desk + new Vector3(0.45f, 0.8f, -0.15f), new Vector3(0.07f, 0.03f, 0.11f), Metal);
-            Vis(LowPolyMeshes.Cylinder, "Mug", g, desk + new Vector3(-0.6f, 0.84f, -0.1f), new Vector3(0.1f, 0.05f, 0.1f),
-                M("GigOrange", Palette.GigOrange));
+            FurnitureKit.Place(g, "Keyboard", top + new Vector3(0f, 0f, -0.15f), 182f, solid: false);
+            FurnitureKit.Place(g, "Mouse", top + new Vector3(0.42f, 0f, -0.16f), 170f, solid: false);
+            FurnitureKit.Place(g, "Mug", top + new Vector3(-0.6f, 0f, -0.1f), 210f, solid: false);
+            FurnitureKit.Place(g, "DeskLamp", top + new Vector3(0.62f, 0f, 0.2f), 200f, solid: false);
 
-            // Desk lamp
-            Vis(LowPolyMeshes.Cylinder, "LampBase", g, desk + new Vector3(0.7f, 0.8f, 0.2f), new Vector3(0.16f, 0.01f, 0.16f), Metal);
-            Box("LampArm", g, desk + new Vector3(0.7f, 1f, 0.2f), new Vector3(0.03f, 0.4f, 0.03f), Metal);
-            Vis(LowPolyMeshes.Sphere, "LampBulb", g, desk + new Vector3(0.7f, 1.2f, 0.12f), Vector3.one * 0.12f, WarmLight);
-
-            // Office chair
-            var chair = desk + new Vector3(0f, 0f, -0.75f);
-            Solid(PrimitiveType.Cylinder, "ChairSeat", g, chair + new Vector3(0f, 0.48f, 0f), new Vector3(0.5f, 0.04f, 0.5f), Metal);
-            Box("ChairPole", g, chair + new Vector3(0f, 0.24f, 0f), new Vector3(0.06f, 0.44f, 0.06f), Metal);
-            Box("ChairBack", g, chair + new Vector3(0f, 0.85f, -0.24f), new Vector3(0.48f, 0.55f, 0.06f), M("Blanket", Palette.Blanket));
+            // Office chair, pushed back and turned a little, as if someone just got up.
+            FurnitureKit.Place(g, "OfficeChair", desk + new Vector3(0.1f, 0f, -0.82f), 15f);
 
             // What the E key talks to: a trigger around the desk and monitor.
             var computer = new GameObject("GigComputer");
@@ -171,22 +156,9 @@ namespace Freelancer.EditorTools
         static void BuildLounge()
         {
             var g = Group("Lounge");
-            var couch = M("Couch", Palette.Couch);
-            var c = new Vector3(-2f, 0f, -3.45f);
-            SetupUtil.Block("CouchSeat", g, c + new Vector3(0f, 0.22f, 0f), new Vector3(2.6f, 0.44f, 0.9f), couch);
-            SetupUtil.Block("CouchBack", g, c + new Vector3(0f, 0.5f, -0.35f), new Vector3(2.6f, 1f, 0.22f), couch);
-            foreach (float x in new[] { -1.3f, 1.3f })
-                SetupUtil.Block("CouchArm", g, c + new Vector3(x, 0.32f, 0f), new Vector3(0.24f, 0.64f, 0.9f), couch);
-            Box("Cushion", g, c + new Vector3(-0.6f, 0.5f, 0.05f), new Vector3(1.1f, 0.12f, 0.65f), M("Cushion", Palette.Cushion));
-            Box("CushionPatched", g, c + new Vector3(0.6f, 0.5f, 0.05f), new Vector3(1.1f, 0.12f, 0.65f), M("Cushion", Palette.Cushion));
-            Box("Patch", g, c + new Vector3(0.75f, 0.565f, 0.1f), new Vector3(0.35f, 0.01f, 0.3f), M("CouchPatch", Palette.CouchPatch));
-
-            var wood = M("TableWood", Palette.Wood);
+            FurnitureKit.Place(g, "Couch", new Vector3(-2f, 0f, -3.5f), 0f);
             var t = new Vector3(-2f, 0f, -2.2f);
-            SetupUtil.Block("CoffeeTable", g, t + new Vector3(0f, 0.4f, 0f), new Vector3(1.2f, 0.06f, 0.6f), wood);
-            foreach (float x in new[] { -0.54f, 0.54f })
-            foreach (float z in new[] { -0.24f, 0.24f })
-                SetupUtil.Block("TableLeg", g, t + new Vector3(x, 0.19f, z), new Vector3(0.05f, 0.38f, 0.05f), wood);
+            FurnitureKit.Place(g, "CoffeeTable", t, 0f);
             Box("PizzaBox", g, t + new Vector3(-0.2f, 0.455f, 0f), new Vector3(0.5f, 0.05f, 0.5f), M("Cardboard", Palette.Cardboard));
             Label("PIZZA", g, t + new Vector3(-0.2f, 0.482f, 0f), Quaternion.Euler(90f, 0f, 0f), 0.06f, Palette.Hydrant);
             var can = M("Hydrant", Palette.Hydrant);
@@ -200,19 +172,13 @@ namespace Freelancer.EditorTools
         static void BuildKitchenette()
         {
             var g = Group("Kitchenette");
-            var white = M("PartyWhite", Palette.PartyWhite);
-            SetupUtil.Block("Counter", g, new Vector3(4.66f, 0.45f, -1.8f), new Vector3(0.64f, 0.9f, 2.4f), M("TableWood", Palette.Wood));
-            Box("CounterTop", g, new Vector3(4.63f, 0.92f, -1.8f), new Vector3(0.72f, 0.04f, 2.46f), Stone);
-            Box("Sink", g, new Vector3(4.62f, 0.945f, -1.5f), new Vector3(0.48f, 0.012f, 0.4f), Metal);
-            Box("Tap", g, new Vector3(4.86f, 1.05f, -1.5f), new Vector3(0.04f, 0.22f, 0.04f), Metal);
-            Box("Microwave", g, new Vector3(4.66f, 1.09f, -2.6f), new Vector3(0.45f, 0.3f, 0.36f), Metal);
-            Box("Cupboard", g, new Vector3(4.8f, 2.1f, -1.8f), new Vector3(0.38f, 0.6f, 2.2f), M("TableWood", Palette.Wood));
-
-            SetupUtil.Block("Fridge", g, new Vector3(4.6f, 0.95f, 0.25f), new Vector3(0.75f, 1.9f, 0.75f), white);
-            Box("FridgeHandle", g, new Vector3(4.2f, 1.2f, 0.5f), new Vector3(0.03f, 0.5f, 0.04f), Metal);
-            Box("FridgeLine", g, new Vector3(4.222f, 1.3f, 0.25f), new Vector3(0.004f, 0.01f, 0.74f), Metal);
-            Box("StickyNote", g, new Vector3(4.22f, 1.55f, 0.15f), new Vector3(0.006f, 0.22f, 0.22f), M("StickyNote", Palette.StickyNote));
-            Label("RENT DUE\nFRIDAY!!", g, new Vector3(4.215f, 1.55f, 0.15f), Quaternion.Euler(0f, 90f, 0f), 0.028f, Palette.Trim);
+            // Along the east wall (x = 5), fronts facing west; the sink is at z -1.5.
+            FurnitureKit.Place(g, "KitchenCounter", new Vector3(4.69f, 0f, -1.8f), -90f);
+            FurnitureKit.Place(g, "KitchenWallUnit", new Vector3(4.825f, 1.75f, -1.8f), -90f);
+            FurnitureKit.Place(g, "Microwave", new Vector3(4.75f, 0.92f, -2.6f), -90f);
+            FurnitureKit.Place(g, "Fridge", new Vector3(4.62f, 0f, 0.25f), -90f);   // door at x 4.27
+            Box("StickyNote", g, new Vector3(4.262f, 1.55f, 0.15f), new Vector3(0.006f, 0.22f, 0.22f), M("StickyNote", Palette.StickyNote));
+            Label("RENT DUE\nFRIDAY!!", g, new Vector3(4.257f, 1.55f, 0.15f), Quaternion.Euler(0f, 90f, 0f), 0.028f, Palette.Trim);
         }
 
         // ---------- Mattress corner ----------
@@ -220,17 +186,8 @@ namespace Freelancer.EditorTools
         static void BuildBedCorner()
         {
             var g = Group("BedCorner");
-            var b = new Vector3(-4.15f, 0f, 1.6f);
-            SetupUtil.Block("Mattress", g, b + new Vector3(0f, 0.11f, 0f), new Vector3(1.4f, 0.22f, 2f), M("PartyWhite", Palette.PartyWhite));
-            Box("Blanket", g, b + new Vector3(0f, 0.245f, 0.3f), new Vector3(1.42f, 0.05f, 1.35f), M("Blanket", Palette.Blanket));
-            Box("Pillow", g, b + new Vector3(0f, 0.28f, -0.72f), new Vector3(0.62f, 0.12f, 0.36f), M("PartyWhite", Palette.PartyWhite));
-
-            // A plant that has given up.
-            var pot = new Vector3(-4.5f, 0f, -3.5f);
-            Solid(PrimitiveType.Cylinder, "Pot", g, pot + new Vector3(0f, 0.2f, 0f), new Vector3(0.4f, 0.2f, 0.4f), M("Terracotta", Palette.Terracotta));
-            var dead = M("DeadLeaf", Palette.DeadLeaf);
-            Vis(LowPolyMeshes.Sphere, "Droop", g, pot + new Vector3(0.1f, 0.5f, 0f), new Vector3(0.5f, 0.35f, 0.45f), dead);
-            Box("Stalk", g, pot + new Vector3(-0.05f, 0.65f, 0f), new Vector3(0.03f, 0.5f, 0.03f), dead, Quaternion.Euler(0f, 0f, 25f));
+            FurnitureKit.Place(g, "Mattress", new Vector3(-4.15f, 0f, 1.6f), 0f);   // pillow end at -z
+            FurnitureKit.Place(g, "DeadPlant", new Vector3(-4.5f, 0f, -3.5f), 30f);  // a plant that has given up
         }
 
         // ---------- Clutter ----------
@@ -257,10 +214,7 @@ namespace Freelancer.EditorTools
             Box("Shoe", g, new Vector3(2.1f, 0.045f, -3.55f), new Vector3(0.12f, 0.09f, 0.28f), shoes, Quaternion.Euler(0f, -20f, 0f));
 
             // Floor lamp by the couch.
-            Solid(PrimitiveType.Cylinder, "FloorLampPole", g, new Vector3(-3.75f, 0.75f, -3.5f), new Vector3(0.05f, 0.75f, 0.05f), Metal);
-            Vis(LowPolyMeshes.Cylinder, "FloorLampShade", g, new Vector3(-3.75f, 1.55f, -3.5f), new Vector3(0.45f, 0.16f, 0.45f),
-                M("PartyWhite", Palette.PartyWhite));
-            Vis(LowPolyMeshes.Sphere, "FloorLampBulb", g, new Vector3(-3.75f, 1.45f, -3.5f), Vector3.one * 0.14f, WarmLight);
+            FurnitureKit.Place(g, "FloorLamp", new Vector3(-3.75f, 0f, -3.5f), 0f);
             Lamp(g, new Vector3(-3.75f, 1.3f, -3.2f), 3.5f, 0.9f);
 
             // Wall clock (always late).
