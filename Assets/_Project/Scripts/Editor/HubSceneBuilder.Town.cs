@@ -34,6 +34,7 @@ namespace Freelancer.EditorTools
         {
             BuildStreet();
             BuildApartmentBlock();
+            BuildBackYard();
             BuildThreadz();
             BuildBjorkmobel();
             BuildCasino();
@@ -96,13 +97,12 @@ namespace Freelancer.EditorTools
         {
             var g = Group("ApartmentBlock");
             var wall = M("HubWall", Palette.HubWall);
-            const float top = 12f, x0 = -6.2f, x1 = 6.2f, back = 5.8f;
+            const float top = 12f, x0 = -6.2f, x1 = 6.2f, back = 4.2f; // back flush with the flat: the yard is behind
 
             // Solid mass around and above the flat (the flat's own walls are the inner faces).
             SetupUtil.Block("Upper", g, new Vector3(0f, (3.1f + top) / 2f, (NorthFront + back) / 2f), new Vector3(x1 - x0, top - 3.1f, back - NorthFront), wall);
             SetupUtil.Block("SideW", g, new Vector3((x0 - 5.2f) / 2f, 1.55f, 0f), new Vector3(1f, 3.1f, 8.4f), wall);
             SetupUtil.Block("SideE", g, new Vector3((x1 + 5.2f) / 2f, 1.55f, 0f), new Vector3(1f, 3.1f, 8.4f), wall);
-            SetupUtil.Block("Back", g, new Vector3(0f, 1.55f, (4.2f + back) / 2f), new Vector3(x1 - x0, 3.1f, back - 4.2f), wall);
 
             // Brick front, leaving the doorway (x 2.65..3.75, 2.3 high) open.
             var brick = M("Brick", Palette.Brick);
@@ -450,6 +450,63 @@ namespace Freelancer.EditorTools
                     Window(end, new Vector3(face, y, z), s > 0 ? 90f : -90f, 1f, 1.3f);
             }
             Label("LAUNDRETTE", g, new Vector3(-13f, 3.1f, NorthFront - 0.06f), Quaternion.identity, 0.24f, Palette.PartyWhite, new Color(0.3f, 0.55f, 0.75f));
+        }
+
+        /// <summary>
+        /// The back yard the flat's windows look onto (z 4.2..11, behind the block; nobody goes out
+        /// there): paving and a scrap of lawn, yard walls, the back of the next building over, a
+        /// washing line with the crew's laundry, wheelie bins, a bike and a tree.
+        /// </summary>
+        static void BuildBackYard()
+        {
+            var g = Group("BackYard");
+            const float x0 = -6.2f, x1 = 6.2f, z0 = 4.2f, z1 = 11f;
+            Box("Paving", g, new Vector3(0f, -0.06f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.1f, z1 - z0), M("Paving", Palette.Sidewalk));
+            Box("Lawn", g, new Vector3(-2.2f, -0.005f, 8.2f), new Vector3(6f, 0.02f, 4.2f), M("Lawn", Palette.Leaf));
+            var brick = M("Brick", Palette.Brick);
+            foreach (float x in new[] { x0, x1 })
+            {
+                Box("YardWall", g, new Vector3(x, 1.1f, (z0 + z1) / 2f), new Vector3(0.3f, 2.2f, z1 - z0), brick);
+                Box("Coping", g, new Vector3(x, 2.24f, (z0 + z1) / 2f), new Vector3(0.38f, 0.08f, z1 - z0), Stone);
+            }
+
+            // The back of the next building over, closing the view.
+            Box("NeighbourBack", g, new Vector3(0f, 7f, z1 + 0.5f), new Vector3(30f, 14f, 1f), M("Neighbour1", Palette.Neighbours[1]));
+            for (float y = 1.6f; y < 13f; y += 3f)
+            for (float x = -9f; x <= 9f; x += 3f)
+                Window(g, new Vector3(x, y, z1), 0f, 1f, 1.3f);
+            Box("NeighbourDoor", g, new Vector3(1.5f, 1.05f, z1 - 0.03f), new Vector3(1f, 2.1f, 0.06f), M("Door2", Palette.Doors[2]));
+
+            // Washing line across the yard with the crew's laundry pegged out.
+            var a = new Vector3(-4.6f, 0f, 6.4f); var b = new Vector3(3.4f, 0f, 7.4f);
+            foreach (var foot in new[] { a, b })
+                Box("LinePole", g, foot + new Vector3(0f, 1.1f, 0f), new Vector3(0.06f, 2.2f, 0.06f), Metal);
+            var line = (b - a);
+            var mid = (a + b) / 2f + Vector3.up * 2.05f;
+            Box("Line", g, mid, new Vector3(0.012f, 0.012f, line.magnitude), Metal, Quaternion.LookRotation(line));
+            var laundry = new[] { Palette.Blanket, Palette.PartyPink, Palette.PartyWhite, Palette.GigOrange, Palette.Leaf, Palette.PartyWhite };
+            for (int i = 0; i < laundry.Length; i++)
+            {
+                float k = (i + 1f) / (laundry.Length + 1f);
+                var p = Vector3.Lerp(a, b, k) + Vector3.up * (2.05f - 0.06f - Mathf.Sin(k * Mathf.PI) * 0.12f);
+                var size = i % 3 == 0 ? new Vector3(0.6f, 0.55f, 0.02f) : i % 3 == 1 ? new Vector3(0.45f, 0.7f, 0.02f) : new Vector3(0.35f, 0.4f, 0.02f);
+                Box("Laundry", g, p - Vector3.up * size.y / 2f, size, M("Washing" + i, laundry[i]), Quaternion.LookRotation(line) * Quaternion.Euler(0f, 90f, 0f));
+            }
+
+            // Wheelie bins against the east wall, a bike leaning on the west one, a tree at the back.
+            for (int i = 0; i < 2; i++)
+            {
+                var foot = new Vector3(5.4f, 0f, 5.6f + i * 0.8f);
+                var bin = M(i == 0 ? "BinGreen" : "BinGrey", i == 0 ? new Color(0.25f, 0.5f, 0.3f) : new Color(0.35f, 0.37f, 0.4f));
+                Box("Bin", g, foot + new Vector3(0f, 0.5f, 0f), new Vector3(0.6f, 1f, 0.7f), bin);
+                Box("BinLid", g, foot + new Vector3(0.02f, 1.03f, 0f), new Vector3(0.66f, 0.06f, 0.74f), bin, Quaternion.Euler(0f, 0f, i * 8f));
+            }
+            var tyre = M("Tyre", Palette.Tyre);
+            foreach (float z in new[] { 5.1f, 6.1f })
+                Vis(LowPolyMeshes.Cylinder, "BikeWheel", g, new Vector3(-5.85f, 0.33f, z), new Vector3(0.66f, 0.03f, 0.66f), tyre, Quaternion.Euler(0f, 0f, 90f));
+            Box("BikeFrame", g, new Vector3(-5.85f, 0.55f, 5.6f), new Vector3(0.04f, 0.05f, 0.8f), M("Hydrant", Palette.Hydrant), Quaternion.Euler(-20f, 0f, 0f));
+            Box("BikeSeat", g, new Vector3(-5.85f, 0.85f, 5.3f), new Vector3(0.1f, 0.05f, 0.22f), Metal);
+            Tree(g, new Vector3(-1.2f, 0f, 9.4f));
         }
 
         // ---------- Street furniture and the van ----------

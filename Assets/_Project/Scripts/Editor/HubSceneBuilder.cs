@@ -69,9 +69,9 @@ namespace Freelancer.EditorTools
         {
             var g = Group("Shell");
             var wall = M("HubWall", Palette.HubWall);
-            SetupUtil.Block("Floor", g, new Vector3(0f, -0.1f, 0f), new Vector3(10.4f, 0.2f, 8.4f), M("Floor", Palette.Floor));
+            SetupUtil.Block("Floor", g, new Vector3(0f, -0.1f, 0f), new Vector3(10.4f, 0.2f, 8.4f), FloorboardTexture.Material(new Vector2(10.4f, 8.4f)));
             SetupUtil.Block("Ceiling", g, new Vector3(0f, Height + 0.1f, 0f), new Vector3(10.4f, 0.2f, 8.4f), M("Ceiling", Palette.Ceiling));
-            SetupUtil.Block("WallN", g, new Vector3(0f, Height / 2f, 4.1f), new Vector3(10.4f, Height, 0.2f), wall);
+            NorthWall(g, wall);
             const float doorW = 2.7f, doorE = 3.7f, doorTop = 2.3f;
             SetupUtil.Block("WallS_W", g, new Vector3((-5.2f + doorW) / 2f, Height / 2f, -4.1f), new Vector3(doorW + 5.2f, Height, 0.2f), wall);
             SetupUtil.Block("WallS_E", g, new Vector3((doorE + 5.2f) / 2f, Height / 2f, -4.1f), new Vector3(5.2f - doorE, Height, 0.2f), wall);
@@ -101,9 +101,8 @@ namespace Freelancer.EditorTools
             Box("Stain", g, new Vector3(-3.6f, 2.55f, 3.995f), new Vector3(0.9f, 0.45f, 0.004f), M("Stain", Palette.Stain));
             Box("StainDrip", g, new Vector3(-3.75f, 2.2f, 3.995f), new Vector3(0.18f, 0.4f, 0.004f), M("Stain", Palette.Stain));
 
-            // Windows (onto the back yard, allegedly) and the front door, propped open onto the street.
-            Window(g, new Vector3(-2.4f, 1.6f, 4f), 0f, 1.2f, 1.3f);
-            Window(g, new Vector3(0.2f, 1.6f, 4f), 0f, 1.2f, 1.3f);
+            // Windows onto the back yard (see BuildBackYard), and the front door, propped open onto the street.
+            foreach (float x in WindowXs) BackWindow(g, x);
             Box("DoorFrameL", g, new Vector3(doorW - 0.05f, doorTop / 2f, -3.97f), new Vector3(0.1f, doorTop, 0.06f), Stone);
             Box("DoorFrameR", g, new Vector3(doorE + 0.05f, doorTop / 2f, -3.97f), new Vector3(0.1f, doorTop, 0.06f), Stone);
             Box("DoorFrameTop", g, new Vector3((doorW + doorE) / 2f, doorTop + 0.05f, -3.97f), new Vector3(doorE - doorW + 0.2f, 0.1f, 0.06f), Stone);
@@ -114,6 +113,49 @@ namespace Freelancer.EditorTools
             Label("4C", g, door.TransformPoint(new Vector3(-0.48f, 1.95f, 0.065f)), door.rotation * Quaternion.Euler(0f, 180f, 0f), 0.08f, Palette.Trim, Palette.Brass);
 
             Box("Rug", g, new Vector3(-0.6f, 0.006f, -0.6f), new Vector3(3.4f, 0.012f, 2.4f), M("HubRug", Palette.HubRug));
+        }
+
+        // Two real windows in the north wall, looking out over the back yard.
+        static readonly float[] WindowXs = { -2.4f, 0.2f };
+        const float WindowW = 1.2f, WindowBottom = 1.05f, WindowTop = 2.35f;
+
+        /// <summary>The north wall (z 4..4.2), built round the two window openings.</summary>
+        static void NorthWall(Transform g, Material wall)
+        {
+            float x = -5.2f;
+            foreach (float wx in WindowXs)
+            {
+                float a = wx - WindowW / 2f, b = wx + WindowW / 2f;
+                SetupUtil.Block("WallN", g, new Vector3((x + a) / 2f, Height / 2f, 4.1f), new Vector3(a - x, Height, 0.2f), wall);
+                SetupUtil.Block("WallN_Below", g, new Vector3(wx, WindowBottom / 2f, 4.1f), new Vector3(WindowW, WindowBottom, 0.2f), wall);
+                SetupUtil.Block("WallN_Above", g, new Vector3(wx, (WindowTop + Height) / 2f, 4.1f), new Vector3(WindowW, Height - WindowTop, 0.2f), wall);
+                x = b;
+            }
+            SetupUtil.Block("WallN", g, new Vector3((x + 5.2f) / 2f, Height / 2f, 4.1f), new Vector3(5.2f - x, Height, 0.2f), wall);
+        }
+
+        /// <summary>A window in an opening of the north wall: frame lining the reveal, glazing bars, glass and a sill.</summary>
+        static void BackWindow(Transform g, float x)
+        {
+            var w = SetupUtil.Empty("BackWindow", g, new Vector3(x, (WindowBottom + WindowTop) / 2f, 4.1f)).transform;
+            float h = WindowTop - WindowBottom;
+            const float t = 0.07f;
+            Box("FrameL", w, new Vector3(-WindowW / 2f + t / 2f, 0f, 0f), new Vector3(t, h, 0.22f), Frame);
+            Box("FrameR", w, new Vector3(WindowW / 2f - t / 2f, 0f, 0f), new Vector3(t, h, 0.22f), Frame);
+            Box("FrameTop", w, new Vector3(0f, h / 2f - t / 2f, 0f), new Vector3(WindowW, t, 0.22f), Frame);
+            Box("FrameBottom", w, new Vector3(0f, -h / 2f + t / 2f, 0f), new Vector3(WindowW, t, 0.22f), Frame);
+            Box("BarV", w, new Vector3(0f, 0f, 0.02f), new Vector3(0.045f, h, 0.05f), Frame);
+            Box("BarH", w, new Vector3(0f, 0.12f, 0.02f), new Vector3(WindowW, 0.045f, 0.05f), Frame);
+            Box("Glass", w, new Vector3(0f, 0f, 0.02f), new Vector3(WindowW - 2f * t, h - 2f * t, 0.01f),
+                SetupUtil.Transparent("BackWindowGlass", new Color(0.8f, 0.9f, 0.97f, 0.12f), 0.2f));
+            Box("Sill", w, new Vector3(0f, -h / 2f - 0.02f, -0.13f), new Vector3(WindowW + 0.2f, 0.05f, 0.16f), Stone);
+            // A cool bit of daylight spilling in.
+            var day = SetupUtil.Empty("Daylight", w, new Vector3(0f, 0f, -0.9f)).AddComponent<Light>();
+            day.type = LightType.Point;
+            day.color = new Color(0.82f, 0.9f, 1f);
+            day.range = 3.5f;
+            day.intensity = 0.7f;
+            day.shadows = LightShadows.None;
         }
 
         // ---------- The GigGrabber computer ----------
@@ -245,9 +287,9 @@ namespace Freelancer.EditorTools
         static void BuildLights()
         {
             var g = Group("Lights");
-            Vis(LowPolyMeshes.Cylinder, "CeilingCanopy", g, new Vector3(0f, 2.88f, 0f), new Vector3(0.18f, 0.02f, 0.18f), Metal);
-            Vis(LowPolyMeshes.Sphere, "CeilingLamp", g, new Vector3(0f, 2.78f, 0f), new Vector3(0.6f, 0.22f, 0.6f), WarmLight);
-            Lamp(g, new Vector3(0f, 2.4f, 0f), 10f, 1.6f);
+            // Fabric pendant in the middle; its light sits just under the shade, softer than before.
+            FurnitureKit.Place(g, "PendantLamp", new Vector3(0f, Height, 0f), 0f, solid: false);
+            Lamp(g, new Vector3(0f, 2.05f, 0f), 9f, 1.25f);
             Lamp(g, new Vector3(3.9f, 1.3f, 3.3f), 3.5f, 1.2f);   // desk lamp
             Lamp(g, new Vector3(3.9f, 2.3f, -1.8f), 4.5f, 1f);    // kitchen
         }

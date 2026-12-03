@@ -7,7 +7,7 @@ namespace Freelancer.EditorTools
     /// Furniture for the crew's flat, from the modelled pieces (Art/Props/Furniture.fbx, made by
     /// SourceArt/furniture.py into SourceArt/Furniture.blend): desk, monitor, keyboard, mouse, mug,
     /// desk lamp, office chair, couch, coffee table, kitchen counter (with sink), wall cupboards,
-    /// microwave, fridge, mattress, floor lamp and the dead plant.
+    /// microwave, fridge, mattress, floor lamp, the dead plant and the ceiling pendant.
     ///
     /// Every piece faces +Z with its origin in the middle of its footprint, on the floor (or the
     /// surface it stands on), so <see cref="Place"/> only needs a spot and a yaw.
@@ -56,6 +56,7 @@ namespace Freelancer.EditorTools
                          ("Mattress", SetupUtil.Mat("Mattress", new Color(0.95f, 0.94f, 0.9f))),
                          ("Blanket", SetupUtil.Mat("Blanket", Palette.Blanket)),
                          ("Shade", SetupUtil.Mat("LampShade", new Color(0.98f, 0.95f, 0.88f))),
+                         ("Diffuser", SetupUtil.Emissive("LampDiffuser", new Color(1f, 0.93f, 0.78f), 1.4f)),
                          ("Terracotta", SetupUtil.Mat("Terracotta", Palette.Terracotta)),
                          ("Soil", SetupUtil.Mat("Soil", new Color(0.24f, 0.16f, 0.11f))),
                          ("DeadLeaf", SetupUtil.Mat("DeadLeaf", Palette.DeadLeaf)),

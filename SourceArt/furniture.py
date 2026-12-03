@@ -19,7 +19,7 @@ COLOURS = {
     "Cushion": (0.96, 0.76, 0.42), "Patch": (0.55, 0.37, 0.61), "Counter": (0.86, 0.84, 0.8),
     "Cabinet": (0.91, 0.85, 0.72), "White": (0.98, 0.97, 0.94), "Glass": (0.1, 0.13, 0.17),
     "Mattress": (0.95, 0.94, 0.9), "Blanket": (0.31, 0.5, 0.75), "Shade": (0.98, 0.95, 0.88),
-    "Terracotta": (0.77, 0.42, 0.27), "Soil": (0.24, 0.16, 0.11), "DeadLeaf": (0.61, 0.48, 0.24),
+    "Diffuser": (1.0, 0.93, 0.78), "Terracotta": (0.77, 0.42, 0.27), "Soil": (0.24, 0.16, 0.11), "DeadLeaf": (0.61, 0.48, 0.24),
 }
 
 def material(name):
@@ -365,9 +365,25 @@ def dead_plant():
         p.tube("DeadLeaf", pts, [0.01, 0.03, 0.028, 0.008], segs=6, flat=0.25)
     return p
 
+def pendant_lamp():
+    p = Piece("PendantLamp")                        # origin at the ceiling; hangs down to z -0.72
+    p.cyl("White", (0, 0, -0.03), 0.07, 0.03, segs=12)
+    p.cyl("Dark", (0, 0, -0.5), 0.006, 0.47, segs=6)
+    # Fabric drum, open at the bottom, with a glowing diffuser disc across it.
+    bm, before = p.bm, set(p.bm.faces)
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=16, radius1=0.3, radius2=0.26, depth=0.24,
+                          matrix=Matrix.Translation((0, 0, -0.6)))
+    drum = list(set(bm.faces) - before)
+    bmesh.ops.solidify(bm, geom=drum, thickness=0.012)
+    p._tag(before, "Shade")
+    p.cyl("Diffuser", (0, 0, -0.7), 0.29, 0.006, segs=16)
+    p.cyl("Shade", (0, 0, -0.5), 0.26, 0.008, segs=16)
+    p.cyl("Dark", (0, 0, -0.52), 0.03, 0.06, segs=8)
+    return p
+
 
 builders = [desk, monitor, keyboard, mouse, mug, desk_lamp, office_chair, couch, coffee_table,
-            kitchen_counter, kitchen_wall_unit, microwave, fridge, mattress, floor_lamp, dead_plant]
+            kitchen_counter, kitchen_wall_unit, microwave, fridge, mattress, floor_lamp, dead_plant, pendant_lamp]
 for i, b in enumerate(builders):
     put(b(), (i % 6) * 3.0, -(i // 6) * 3.0)
 RESULT = {"made": made}
