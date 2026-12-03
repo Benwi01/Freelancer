@@ -113,7 +113,30 @@ namespace Freelancer.EditorTools
             var pieces = new Dictionary<string, Transform>();
             foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
                 pieces[f.name] = f.transform;
+            // Ink outline: a second material on every piece but the face (dots and mouths stay crisp).
+            // Setting sharedMaterial later only swaps the first one, so the outline survives recolouring.
+            var outline = OutlineMaterial();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                if (!r.name.StartsWith("Face") && !r.name.StartsWith("Mouth"))
+                    r.sharedMaterials = new[] { r.sharedMaterial, outline };
             return pieces;
+        }
+
+        const string OutlinePath = SetupUtil.Root + "/Art/Materials/M_CharacterOutline.mat";
+
+        /// <summary>The shared ink-outline material (see CharacterOutline.shader).</summary>
+        public static Material OutlineMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(OutlinePath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Freelancer/CharacterOutline")) { name = "M_CharacterOutline" };
+                AssetDatabase.CreateAsset(mat, OutlinePath);
+            }
+            mat.SetColor("_OutlineColor", new Color(0.08f, 0.06f, 0.07f));
+            mat.SetFloat("_OutlineWidth", 4.5f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         /// <summary>
