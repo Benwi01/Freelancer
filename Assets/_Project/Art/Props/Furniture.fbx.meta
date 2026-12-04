@@ -22,13 +22,53 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_CanRed
+    second: {fileID: 2100000, guid: d91c319b1b41f86429464b493759ef52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Cardboard
+    second: {fileID: 2100000, guid: 5ea991e703c65b64aba80970c1d6dc73, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Chrome
     second: {fileID: 2100000, guid: 940f629ef3ffed743acbe10064cac70d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_ClothBlue
+    second: {fileID: 2100000, guid: a5382db1d8073e14d83d446ecff8ee18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_ClothGreen
+    second: {fileID: 2100000, guid: f8747c856f523924eaa5e119041797ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_ClothPink
+    second: {fileID: 2100000, guid: 351099f5f0aba9e45902217377c7f051, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_ClothWhite
+    second: {fileID: 2100000, guid: 2c71b1d19af6bc84b8ec2940f8bdb808, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Coffee
     second: {fileID: 2100000, guid: 6d196eb42bb45a545a1b0ee0fdb7ed8c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_ConeOrange
+    second: {fileID: 2100000, guid: 5399e1da3426cf142b702a73915a241b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Cork
+    second: {fileID: 2100000, guid: 00980b3ce4b1fd94ab471e4ae050f713, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -72,6 +112,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_Grease
+    second: {fileID: 2100000, guid: fabfde0695fca164fb0ca7eb174b57b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_KeyCap
     second: {fileID: 2100000, guid: 57f744abdedeb3040ad745e48a459792, type: 2}
   - first:
@@ -87,6 +132,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_NoteBlue
+    second: {fileID: 2100000, guid: fc6ff0ddc4b373f4fb7692afd0dcdfe0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_NoteYellow
+    second: {fileID: 2100000, guid: 27372a0555acfe942b24a44facc3dbcc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Orange
     second: {fileID: 2100000, guid: d5aed4a8f3c35a640ab84abeece61a06, type: 2}
   - first:
@@ -94,6 +149,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fur_Patch
     second: {fileID: 2100000, guid: 3b47addeb1c23dc44ab7520315d3072e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_PinRed
+    second: {fileID: 2100000, guid: d91c319b1b41f86429464b493759ef52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_RugAccent
+    second: {fileID: 2100000, guid: b3780fb958dffc74a9a9d72ba677b561, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_RugBase
+    second: {fileID: 2100000, guid: 514a10684e7869641b6ed3e5b907b650, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_RugBorder
+    second: {fileID: 2100000, guid: b12960dd880c83a4ba7cbb6eddbd4dc6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -109,6 +184,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fur_Soil
     second: {fileID: 2100000, guid: 79292f9fafa9f7346af32aa9e73cd3e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Sole
+    second: {fileID: 2100000, guid: 410115a30cd13174b857b5981561ea29, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

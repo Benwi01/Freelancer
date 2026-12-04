@@ -19,7 +19,12 @@ COLOURS = {
     "Cushion": (0.96, 0.76, 0.42), "Patch": (0.55, 0.37, 0.61), "Counter": (0.86, 0.84, 0.8),
     "Cabinet": (0.91, 0.85, 0.72), "White": (0.98, 0.97, 0.94), "Glass": (0.1, 0.13, 0.17),
     "Mattress": (0.95, 0.94, 0.9), "Blanket": (0.31, 0.5, 0.75), "Shade": (0.98, 0.95, 0.88),
-    "Diffuser": (1.0, 0.93, 0.78), "Terracotta": (0.77, 0.42, 0.27), "Soil": (0.24, 0.16, 0.11), "DeadLeaf": (0.61, 0.48, 0.24),
+    "Diffuser": (1.0, 0.93, 0.78), "RugBase": (0.27, 0.36, 0.55), "RugBorder": (0.93, 0.86, 0.7),
+    "RugAccent": (0.85, 0.45, 0.3), "Cardboard": (0.78, 0.6, 0.4), "Grease": (0.6, 0.42, 0.24),
+    "ClothBlue": (0.31, 0.5, 0.75), "ClothPink": (0.96, 0.61, 0.76), "ClothWhite": (0.95, 0.94, 0.9),
+    "ClothGreen": (0.38, 0.69, 0.31), "Sole": (0.95, 0.95, 0.93), "CanRed": (0.85, 0.25, 0.23),
+    "ConeOrange": (1.0, 0.45, 0.1), "Cork": (0.76, 0.58, 0.38), "NoteYellow": (0.98, 0.88, 0.35),
+    "NoteBlue": (0.6, 0.8, 0.95), "PinRed": (0.85, 0.2, 0.2), "Terracotta": (0.77, 0.42, 0.27), "Soil": (0.24, 0.16, 0.11), "DeadLeaf": (0.61, 0.48, 0.24),
 }
 
 def material(name):
@@ -382,8 +387,129 @@ def pendant_lamp():
     return p
 
 
+# ---------- Clutter and decor ----------
+
+def rug():
+    p = Piece("Rug")                                # 3.4 x 2.4, flat on the floor, fringe at the short ends
+    p.box("RugBase", (0, 0, 0.006), (3.4, 2.4, 0.012), r=0.004)
+    for (cx, cy, sx, sy) in ((0, 1.02, 3.0, 0.08), (0, -1.02, 3.0, 0.08), (1.42, 0, 0.08, 2.12), (-1.42, 0, 0.08, 2.12)):
+        p.box("RugBorder", (cx, cy, 0.0125), (sx, sy, 0.002))
+    for (cx, cy, sx, sy) in ((0, 0.86, 2.7, 0.04), (0, -0.86, 2.7, 0.04), (1.27, 0, 0.04, 1.76), (-1.27, 0, 0.04, 1.76)):
+        p.box("RugAccent", (cx, cy, 0.0125), (sx, sy, 0.002))
+    for i, x in enumerate((-0.75, 0, 0.75)):        # three diamonds down the middle
+        p.box("RugAccent" if i != 1 else "RugBorder", (x, 0, 0.0125), (0.42, 0.42, 0.002), rot=Rz(45))
+        p.box("RugBase", (x, 0, 0.0135), (0.2, 0.2, 0.002), rot=Rz(45))
+    for s_ in (-1, 1):
+        for k in range(22):
+            y = -1.1 + k * (2.2 / 21)
+            p.box("RugBorder", (s_ * 1.75, y, 0.003), (0.1, 0.025, 0.006), rot=Rz(s_ * (k % 3 - 1) * 8))
+    return p
+
+def pizza_box():
+    p = Piece("PizzaBox")                           # closed box, 0.42 square
+    p.box("Cardboard", (0, 0, 0.025), (0.42, 0.42, 0.05), r=0.004)
+    p.box("Cardboard", (0, 0.212, 0.03), (0.4, 0.006, 0.008))           # lid lip at the front
+    p.cyl("Grease", (0.08, -0.06, 0.05), 0.07, 0.001, segs=9)
+    p.cyl("Grease", (-0.1, 0.09, 0.05), 0.035, 0.001, segs=7)
+    p.cyl("CanRed", (0, 0, 0.05), 0.1, 0.0015, segs=12)                 # printed logo disc
+    return p
+
+def pizza_stack():
+    p = Piece("PizzaStack")
+    for i in range(5):
+        rot = Rz(i * 11 - 18)
+        c = Vector((0.02 * math.sin(i * 2.1), 0.02 * math.cos(i * 1.7), 0.025 + i * 0.052))
+        p.box("Cardboard", c, (0.42, 0.42, 0.05), r=0.004, rot=rot)
+    p.cyl("Grease", c + Vector((0.05, -0.04, 0.025)), 0.08, 0.001, segs=9)     # on the top box
+    p.cyl("CanRed", c + Vector((-0.02, 0.03, 0.025)), 0.1, 0.0015, segs=12)
+    return p
+
+def can():
+    p = Piece("Can")
+    p.cyl("CanRed", (0, 0, 0), 0.033, 0.115, segs=10)
+    p.cyl("Chrome", (0, 0, 0.115), 0.03, 0.006, segs=10, r2=0.026)
+    p.cyl("Chrome", (0, 0, 0.0), 0.031, 0.004, segs=10)
+    return p
+
+def sneaker():
+    p = Piece("Sneaker")                            # toe toward +Y
+    p.box("Sole", (0, 0.0, 0.015), (0.11, 0.29, 0.03), r=0.012, seg=2)
+    p.box("ClothBlue", (0, -0.03, 0.06), (0.1, 0.22, 0.07), r=0.03, seg=2)
+    p.box("ClothBlue", (0, 0.09, 0.045), (0.095, 0.1, 0.04), r=0.02, seg=2)
+    p.box("Sole", (0, -0.13, 0.08), (0.09, 0.03, 0.09), r=0.012)        # heel tab
+    for k in range(3):
+        p.box("Sole", (0, 0.03 - k * 0.035, 0.097), (0.07, 0.008, 0.006))
+    return p
+
+def laundry_pile():
+    p = Piece("LaundryPile")
+    import random
+    rnd = random.Random(4)
+    cloths = ["ClothBlue", "ClothPink", "ClothWhite", "ClothGreen", "ClothBlue", "ClothWhite", "ClothPink"]
+    for i, m in enumerate(cloths):
+        a = rnd.uniform(0, 6.28); d = rnd.uniform(0, 0.22)
+        c = (math.cos(a) * d, math.sin(a) * d, 0.04 + i * 0.03)
+        rot = Rz(rnd.uniform(0, 180)) @ Rx(rnd.uniform(-14, 14))
+        p.box(m, c, (rnd.uniform(0.35, 0.5), rnd.uniform(0.25, 0.38), 0.06), r=0.025, seg=2, rot=rot)
+    # A t-shirt flung on top (body plus sleeves) and a stray sock.
+    p.box("ClothGreen", (0.05, 0.02, 0.25), (0.34, 0.38, 0.025), r=0.01, rot=Rz(20) @ Rx(6))
+    for s_ in (-1, 1):
+        p.box("ClothGreen", (0.05 + s_ * 0.2, 0.12, 0.245), (0.14, 0.12, 0.022), r=0.008, rot=Rz(20 + s_ * 25))
+    p.tube("ClothWhite", [(0.32, -0.15, 0.03), (0.42, -0.1, 0.03), (0.5, -0.12, 0.03), (0.52, -0.2, 0.03)],
+           [0.03, 0.032, 0.03, 0.028], segs=6, flat=0.6)
+    return p
+
+def wall_clock():
+    p = Piece("WallClock")                          # hangs on a wall, face toward +Y, origin at its back centre
+    p.cyl("Dark", (0, 0, 0.21), 0.21, 0.05, segs=16, axis=(0, 1, 0))
+    p.box("Dark", (0, 0.0, 0.21), (0.01, 0.01, 0.01))
+    p.cyl("White", (0, 0.045, 0.21), 0.185, 0.008, segs=16, axis=(0, 1, 0))
+    for k in range(12):
+        a = math.radians(k * 30)
+        L = 0.03 if k % 3 == 0 else 0.015
+        p.box("Dark", (math.sin(a) * 0.155, 0.055, 0.21 + math.cos(a) * 0.155), (0.008, 0.004, L), rot=Matrix.Rotation(-a, 3, 'Y'))
+    p.box("Dark", (-0.03, 0.06, 0.24), (0.012, 0.004, 0.09), rot=Matrix.Rotation(math.radians(-50), 3, 'Y'))   # hour hand, ~10
+    p.box("Dark", (0.0, 0.064, 0.15), (0.008, 0.004, 0.13), rot=Matrix.Rotation(math.radians(-5), 3, 'Y'))    # minute hand, ~half past
+    p.cyl("CanRed", (0, 0.06, 0.21), 0.012, 0.008, segs=8, axis=(0, 1, 0))
+    return p
+
+def corkboard():
+    p = Piece("Corkboard")                          # on a wall, face toward +Y, origin at bottom centre of its back
+    p.box("Wood", (0, 0.015, 0.4), (0.9, 0.03, 0.62), r=0.006)
+    p.box("Cork", (0, 0.031, 0.4), (0.82, 0.004, 0.54))
+    notes = [("NoteYellow", -0.25, 0.55, 8), ("White", 0.05, 0.53, -6), ("NoteBlue", 0.27, 0.5, 4),
+             ("NoteYellow", 0.22, 0.27, -10), ("White", -0.22, 0.26, 5), ("CanRed", -0.02, 0.3, 14)]
+    for m, x, z, ang in notes:
+        w = 0.14 if m != "White" else 0.18
+        h = 0.14 if m != "White" else 0.22
+        p.box(m, (x, 0.035, z), (w, 0.002, h), rot=Matrix.Rotation(math.radians(ang), 3, 'Y'))
+        p.cyl("PinRed", (x, 0.036, z + h / 2 - 0.02), 0.01, 0.012, segs=6, axis=(0, 1, 0))
+    return p
+
+def traffic_cone():
+    p = Piece("TrafficCone")
+    p.box("Dark", (0, 0, 0.012), (0.36, 0.36, 0.024), r=0.03, seg=2)
+    p.cyl("ConeOrange", (0, 0, 0.024), 0.14, 0.5, segs=12, r2=0.03)
+    for z0, r0 in ((0.2, 0.0985), (0.33, 0.0705)):                    # reflective bands
+        p.cyl("ClothWhite", (0, 0, z0), r0 + 0.004, 0.06, segs=12, r2=r0 - 0.013)
+    return p
+
+def football():
+    p = Piece("Football")                           # origin at its centre (0.11 radius)
+    bm, before = p.bm, set(p.bm.faces)
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.11)
+    faces = list(set(bm.faces) - before)
+    p._tag(before, "ClothWhite")
+    dark = p._mi("Dark")
+    for f in faces:                                 # a sprinkling of dark patches
+        c = f.calc_center_median().normalized()
+        if max(abs(c.x), abs(c.y), abs(c.z)) > 0.82 or abs(c.x * c.y * c.z) > 0.17: f.material_index = dark
+    return p
+
+
 builders = [desk, monitor, keyboard, mouse, mug, desk_lamp, office_chair, couch, coffee_table,
-            kitchen_counter, kitchen_wall_unit, microwave, fridge, mattress, floor_lamp, dead_plant, pendant_lamp]
+            kitchen_counter, kitchen_wall_unit, microwave, fridge, mattress, floor_lamp, dead_plant, pendant_lamp,
+            rug, pizza_box, pizza_stack, can, sneaker, laundry_pile, wall_clock, corkboard, traffic_cone, football]
 for i, b in enumerate(builders):
     put(b(), (i % 6) * 3.0, -(i // 6) * 3.0)
 RESULT = {"made": made}

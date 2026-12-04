@@ -7,7 +7,8 @@ namespace Freelancer.EditorTools
     /// Furniture for the crew's flat, from the modelled pieces (Art/Props/Furniture.fbx, made by
     /// SourceArt/furniture.py into SourceArt/Furniture.blend): desk, monitor, keyboard, mouse, mug,
     /// desk lamp, office chair, couch, coffee table, kitchen counter (with sink), wall cupboards,
-    /// microwave, fridge, mattress, floor lamp, the dead plant and the ceiling pendant.
+    /// microwave, fridge, mattress, floor lamp, the dead plant and the ceiling pendant; and the clutter:
+    /// rug, pizza boxes, cans, sneakers, laundry pile, wall clock, corkboard, traffic cone and football.
     ///
     /// Every piece faces +Z with its origin in the middle of its footprint, on the floor (or the
     /// surface it stands on), so <see cref="Place"/> only needs a spot and a yaw.
@@ -60,6 +61,22 @@ namespace Freelancer.EditorTools
                          ("Terracotta", SetupUtil.Mat("Terracotta", Palette.Terracotta)),
                          ("Soil", SetupUtil.Mat("Soil", new Color(0.24f, 0.16f, 0.11f))),
                          ("DeadLeaf", SetupUtil.Mat("DeadLeaf", Palette.DeadLeaf)),
+                         ("RugBase", SetupUtil.Mat("RugBase", new Color(0.27f, 0.36f, 0.55f))),
+                         ("RugBorder", SetupUtil.Mat("RugBorder", new Color(0.93f, 0.86f, 0.7f))),
+                         ("RugAccent", SetupUtil.Mat("RugAccent", new Color(0.85f, 0.45f, 0.3f))),
+                         ("Cardboard", SetupUtil.Mat("Cardboard", Palette.Cardboard)),
+                         ("Grease", SetupUtil.Mat("Grease", new Color(0.6f, 0.42f, 0.24f), 0.4f)),
+                         ("ClothBlue", SetupUtil.Mat("Blanket", Palette.Blanket)),
+                         ("ClothPink", SetupUtil.Mat("ClothPink", Palette.PartyPink)),
+                         ("ClothWhite", SetupUtil.Mat("PartyWhite", Palette.PartyWhite)),
+                         ("ClothGreen", SetupUtil.Mat("ClothGreen", Palette.Leaf)),
+                         ("Sole", SetupUtil.Mat("SneakerSole", new Color(0.95f, 0.95f, 0.93f))),
+                         ("CanRed", SetupUtil.Mat("Hydrant", Palette.Hydrant)),
+                         ("ConeOrange", SetupUtil.Mat("ConeOrange", new Color(1f, 0.45f, 0.1f), 0.3f)),
+                         ("Cork", SetupUtil.Mat("Cork", new Color(0.76f, 0.58f, 0.38f))),
+                         ("NoteYellow", SetupUtil.Mat("StickyNote", Palette.StickyNote)),
+                         ("NoteBlue", SetupUtil.Mat("NoteBlue", new Color(0.6f, 0.8f, 0.95f))),
+                         ("PinRed", SetupUtil.Mat("Hydrant", Palette.Hydrant)),
                      })
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_Fur_" + name), mat);
             importer.SaveAndReimport();
@@ -71,7 +88,11 @@ namespace Freelancer.EditorTools
         /// Put a copy of <paramref name="piece"/> at <paramref name="position"/>, its front turned to
         /// <paramref name="yaw"/> (0 = facing +Z). Solid pieces get a box collider round the mesh.
         /// </summary>
-        public static GameObject Place(Transform parent, string piece, Vector3 position, float yaw, bool solid = true)
+        public static GameObject Place(Transform parent, string piece, Vector3 position, float yaw, bool solid = true) =>
+            Place(parent, piece, position, Quaternion.Euler(0f, yaw, 0f), solid);
+
+        /// <summary>As above, with any rotation (a can on its side, say).</summary>
+        public static GameObject Place(Transform parent, string piece, Vector3 position, Quaternion rotation, bool solid = true)
         {
             var source = Model().transform.Find(piece)
                          ?? throw new System.Exception($"Furniture.fbx has no '{piece}'");
@@ -79,7 +100,7 @@ namespace Freelancer.EditorTools
             go.name = piece;
             // Keep the piece's own import rotation and scale (the FBX's Z-up to Y-up turn lives
             // there); only its layout spot in the .blend is dropped.
-            go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f) * source.localRotation);
+            go.transform.SetPositionAndRotation(position, rotation * source.localRotation);
             go.transform.localScale = source.localScale;
             if (solid) go.AddComponent<BoxCollider>(); // sized to the mesh
             go.isStatic = true;

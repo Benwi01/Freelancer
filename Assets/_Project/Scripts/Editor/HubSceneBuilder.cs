@@ -112,7 +112,7 @@ namespace Freelancer.EditorTools
             Vis(LowPolyMeshes.Sphere, "Handle", door, new Vector3(-0.85f, 1f, 0.08f), Vector3.one * 0.07f, M("Brass", Palette.Brass, 0.6f));
             Label("4C", g, door.TransformPoint(new Vector3(-0.48f, 1.95f, 0.065f)), door.rotation * Quaternion.Euler(0f, 180f, 0f), 0.08f, Palette.Trim, Palette.Brass);
 
-            Box("Rug", g, new Vector3(-0.6f, 0.006f, -0.6f), new Vector3(3.4f, 0.012f, 2.4f), M("HubRug", Palette.HubRug));
+            FurnitureKit.Place(g, "Rug", new Vector3(-0.6f, 0f, -0.6f), 0f, solid: false);
         }
 
         // Two real windows in the north wall, looking out over the back yard.
@@ -201,12 +201,12 @@ namespace Freelancer.EditorTools
             FurnitureKit.Place(g, "Couch", new Vector3(-2f, 0f, -3.5f), 0f);
             var t = new Vector3(-2f, 0f, -2.2f);
             FurnitureKit.Place(g, "CoffeeTable", t, 0f);
-            Box("PizzaBox", g, t + new Vector3(-0.2f, 0.455f, 0f), new Vector3(0.5f, 0.05f, 0.5f), M("Cardboard", Palette.Cardboard));
-            Label("PIZZA", g, t + new Vector3(-0.2f, 0.482f, 0f), Quaternion.Euler(90f, 0f, 0f), 0.06f, Palette.Hydrant);
-            var can = M("Hydrant", Palette.Hydrant);
-            Vis(LowPolyMeshes.Cylinder, "Can", g, t + new Vector3(0.3f, 0.49f, 0.1f), new Vector3(0.07f, 0.06f, 0.07f), can);
-            Vis(LowPolyMeshes.Cylinder, "CanTipped", g, t + new Vector3(0.42f, 0.465f, -0.12f), new Vector3(0.07f, 0.06f, 0.07f), can,
-                Quaternion.Euler(0f, 30f, 90f));
+            // Tonight's dinner, and the evidence.
+            FurnitureKit.Place(g, "PizzaBox", t + new Vector3(-0.22f, 0.43f, 0f), 12f, solid: false);
+            Label("PIZZA", g, t + new Vector3(-0.22f, 0.483f, 0f), Quaternion.Euler(90f, 12f, 0f), 0.045f, Palette.PartyWhite);
+            FurnitureKit.Place(g, "Can", t + new Vector3(0.3f, 0.43f, 0.1f), 0f, solid: false);
+            FurnitureKit.Place(g, "Can", t + new Vector3(0.38f, 0.463f, -0.14f), Quaternion.Euler(0f, 30f, 0f) * Quaternion.Euler(0f, 0f, 90f), solid: false);
+            FurnitureKit.Place(g, "Can", new Vector3(-0.75f, 0.033f, -2.9f), Quaternion.Euler(0f, 110f, 0f) * Quaternion.Euler(0f, 0f, 90f), solid: false); // one that rolled off
         }
 
         // ---------- Kitchenette ----------
@@ -238,32 +238,28 @@ namespace Freelancer.EditorTools
         {
             var g = Group("Clutter");
             // Laundry pile next to the mattress.
-            var colours = new[] { Palette.Blanket, Palette.PartyPink, Palette.PartyWhite, Palette.Leaf };
-            var spots = new[] { new Vector3(-3.1f, 0.12f, 3.2f), new Vector3(-2.75f, 0.1f, 3.4f), new Vector3(-3f, 0.24f, 3.35f), new Vector3(-3.35f, 0.09f, 3.45f) };
-            for (int i = 0; i < spots.Length; i++)
-                Vis(LowPolyMeshes.Sphere, "Laundry", g, spots[i], new Vector3(0.55f, 0.22f, 0.45f),
-                    M("Laundry" + i, colours[i]), Quaternion.Euler(0f, i * 47f, 0f));
+            FurnitureKit.Place(g, "LaundryPile", new Vector3(-3.05f, 0f, 3.3f), 20f, solid: false);
 
             // Stack of pizza boxes at the end of the couch.
-            var cardboard = M("Cardboard", Palette.Cardboard);
-            for (int i = 0; i < 4; i++)
-                Box("PizzaStack", g, new Vector3(-0.35f, 0.03f + i * 0.055f, -3.6f), new Vector3(0.5f, 0.05f, 0.5f), cardboard,
-                    Quaternion.Euler(0f, i * 9f - 12f, 0f));
+            FurnitureKit.Place(g, "PizzaStack", new Vector3(-0.4f, 0f, -3.55f), 0f);
 
-            // Shoes by the door.
-            var shoes = M("Shoes", new Color(0.18f, 0.14f, 0.13f));
-            Box("Shoe", g, new Vector3(1.9f, 0.045f, -3.6f), new Vector3(0.12f, 0.09f, 0.28f), shoes, Quaternion.Euler(0f, 12f, 0f));
-            Box("Shoe", g, new Vector3(2.1f, 0.045f, -3.55f), new Vector3(0.12f, 0.09f, 0.28f), shoes, Quaternion.Euler(0f, -20f, 0f));
+            // Sneakers kicked off by the door.
+            FurnitureKit.Place(g, "Sneaker", new Vector3(1.9f, 0f, -3.55f), 165f, solid: false);
+            FurnitureKit.Place(g, "Sneaker", new Vector3(2.15f, 0f, -3.45f), 215f, solid: false);
 
             // Floor lamp by the couch.
             FurnitureKit.Place(g, "FloorLamp", new Vector3(-3.75f, 0f, -3.5f), 0f);
             Lamp(g, new Vector3(-3.75f, 1.3f, -3.2f), 3.5f, 0.9f);
 
-            // Wall clock (always late).
-            Vis(LowPolyMeshes.Cylinder, "Clock", g, new Vector3(1.6f, 2.2f, 3.98f), new Vector3(0.42f, 0.02f, 0.42f),
-                M("PartyWhite", Palette.PartyWhite), Quaternion.Euler(90f, 0f, 0f));
-            Box("ClockHandH", g, new Vector3(1.6f, 2.24f, 3.955f), new Vector3(0.02f, 0.1f, 0.005f), Metal);
-            Box("ClockHandM", g, new Vector3(1.66f, 2.2f, 3.955f), new Vector3(0.13f, 0.015f, 0.005f), Metal);
+            // Wall clock (always late), on the north wall.
+            FurnitureKit.Place(g, "WallClock", new Vector3(1.6f, 1.99f, 4f), 180f, solid: false);
+
+            // Corkboard over the desk end of the east wall: the crew's "business plan".
+            FurnitureKit.Place(g, "Corkboard", new Vector3(5f, 1f, 2.5f), -90f, solid: false);
+            var read = Quaternion.Euler(0f, 90f, 0f); // read from the room, looking east
+            Label("CALL\nLANDLORD", g, new Vector3(4.962f, 1.55f, 2.25f), read, 0.022f, Palette.Trim);
+            Label("GIG LIST\ncake: done\nbar: ???", g, new Vector3(4.962f, 1.53f, 2.55f), read, 0.018f, Palette.Trim);
+            Label("$$$", g, new Vector3(4.962f, 1.27f, 2.72f), read, 0.035f, Palette.Trim);
         }
 
         // ---------- Posters ----------
@@ -277,9 +273,27 @@ namespace Freelancer.EditorTools
             Label("HUSTLE.", g, new Vector3(-4.98f, 1.85f, -1.4f), face, 0.13f, Palette.PartyWhite);
             Label("GigGrabber\nbe your own boss*", g, new Vector3(-4.98f, 1.45f, -1.4f), face, 0.04f, Palette.PartyWhite);
 
-            // A wonky framed photo above the mattress.
-            Box("PhotoFrame", g, new Vector3(-4.985f, 1.6f, 1.6f), new Vector3(0.02f, 0.5f, 0.65f), Metal, Quaternion.Euler(4f, 0f, 0f));
-            Box("Photo", g, new Vector3(-4.97f, 1.6f, 1.6f), new Vector3(0.005f, 0.4f, 0.55f), M("Leaf", Palette.Leaf), Quaternion.Euler(4f, 0f, 0f));
+            // Pins in the poster's corners.
+            foreach (float dy in new[] { -0.47f, 0.47f })
+            foreach (float dz in new[] { -0.32f, 0.32f })
+                Vis(LowPolyMeshes.Sphere, "Pin", g, new Vector3(-4.98f, 1.7f + dy, -1.4f + dz), Vector3.one * 0.03f, M("Hydrant", Palette.Hydrant));
+
+            // A wonky framed photo above the mattress: a holiday nobody can afford any more.
+            var photo = SetupUtil.Empty("Photo", g, new Vector3(-4.985f, 1.6f, 1.6f)).transform;
+            photo.localRotation = Quaternion.Euler(4f, 0f, 0f);
+            Box("Frame", photo, Vector3.zero, new Vector3(0.03f, 0.5f, 0.65f), M("TableWood", Palette.Wood));
+            Box("Sky", photo, new Vector3(0.017f, 0.05f, 0f), new Vector3(0.005f, 0.32f, 0.55f), M("PhotoSky", new Color(0.55f, 0.78f, 0.95f)));
+            Box("Sea", photo, new Vector3(0.018f, -0.13f, 0f), new Vector3(0.005f, 0.1f, 0.55f), M("PhotoSea", new Color(0.2f, 0.5f, 0.75f)));
+            Box("Sand", photo, new Vector3(0.019f, -0.17f, 0f), new Vector3(0.005f, 0.06f, 0.55f), M("PhotoSand", new Color(0.95f, 0.85f, 0.6f)));
+            Vis(LowPolyMeshes.Sphere, "Sun", photo, new Vector3(0.019f, 0.12f, -0.15f), new Vector3(0.006f, 0.09f, 0.09f), M("StickyNote", Palette.StickyNote));
+
+            // Band poster over the couch, framed: someone's very real music career.
+            var faceSouth = Quaternion.Euler(0f, 180f, 0f); // readable from the room, looking south
+            Box("BandFrame", g, new Vector3(-2f, 1.85f, -3.985f), new Vector3(1.25f, 0.8f, 0.03f), M("Plastic", new Color(0.13f, 0.14f, 0.17f), 0.35f));
+            Box("BandPoster", g, new Vector3(-2f, 1.85f, -3.968f), new Vector3(1.15f, 0.7f, 0.005f), M("BandPoster", new Color(0.36f, 0.22f, 0.5f)));
+            Box("BandStripe", g, new Vector3(-2f, 1.72f, -3.964f), new Vector3(1.15f, 0.12f, 0.004f), M("GigOrange", Palette.GigOrange));
+            Label("DISCO LLAMAS", g, new Vector3(-2f, 1.97f, -3.962f), faceSouth, 0.12f, Palette.StickyNote);
+            Label("LIVE  -  ONE NIGHT ONLY  -  1998", g, new Vector3(-2f, 1.72f, -3.96f), faceSouth, 0.035f, Palette.PartyWhite);
         }
 
         // ---------- Lights ----------
@@ -315,6 +329,10 @@ namespace Freelancer.EditorTools
             Spawner(g, PrefabBuilder.BoxPath, new Vector3(1.2f, 0.4f, 3.1f), -10f);
             Spawner(g, PrefabBuilder.BoxPath, new Vector3(0.9f, 0.95f, 2.85f), 40f);
             Spawner(g, PrefabBuilder.BucketPath, new Vector3(2.4f, 0.4f, -2.6f), 0f);
+            // Clutter that begs to be thrown.
+            Spawner(g, PrefabBuilder.FootballPath, new Vector3(0.4f, 0.2f, 0.6f), 0f);
+            Spawner(g, PrefabBuilder.TrafficConePath, new Vector3(4.45f, 0.05f, -3.6f), 20f);
+            Spawner(g, PrefabBuilder.PizzaBoxPath, new Vector3(0.2f, 0.05f, -2.4f), -25f);
         }
     }
 }

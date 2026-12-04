@@ -34,6 +34,7 @@ namespace Freelancer.EditorTools
             Register(BuildCrewState());
             BuildBarPrefabs();
             BuildCasinoPrefabs();
+            BuildClutterPrefabs();
 
             EditorUtility.SetDirty(list);
             AssetDatabase.SaveAssets();
