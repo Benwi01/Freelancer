@@ -216,6 +216,28 @@ namespace Freelancer
             return true;
         }
 
+        /// <summary>Any machine: ask the host to sell a flat upgrade back for <see cref="FlatUpgrade.SellPrice"/>.</summary>
+        public void RequestSell(FlatUpgrade upgrade)
+        {
+            int i = FlatUpgradeCatalog.IndexOf(upgrade.Id);
+            if (i >= 0) SellUpgradeRpc(i);
+        }
+
+        [Rpc(SendTo.Server)]
+        void SellUpgradeRpc(int index) => Sell(index);
+
+        /// <summary>Server: sell an owned upgrade back; the flat goes back to how it was.</summary>
+        public bool Sell(int index)
+        {
+            if (!IsServer || index < 0 || index >= FlatUpgradeCatalog.All.Length) return false;
+            var upgrade = FlatUpgradeCatalog.All[index];
+            if (!m_Save.upgrades.Remove(upgrade.Id)) return false;
+            SyncUpgrades();
+            Receive(upgrade.SellPrice); // saves
+            Debug.Log($"[Freelancer] Crew sold {upgrade.Title} for ${upgrade.SellPrice}.");
+            return true;
+        }
+
         void SyncUpgrades()
         {
             int bits = 0;

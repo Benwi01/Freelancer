@@ -9,7 +9,8 @@ namespace Freelancer.EditorTools
 {
     /// <summary>
     /// Shops for the flat on a local host with $1000: opens the GigGrabber shop tab, buys the TV and
-    /// the velvet sofa, then tries to buy the TV again and a bed it can't afford (both must fail).
+    /// the velvet sofa, then tries to buy the TV again and a bed it can't afford (both must fail),
+    /// sells the TV back for half price and tries to sell the bed it doesn't own.
     /// Logs money and ownership at each step, saves screenshots to Temp/shop-*.png, then puts the
     /// real crew save back.
     /// </summary>
@@ -76,10 +77,18 @@ namespace Freelancer.EditorTools
                     break;
                 case 5 when T > 8:
                     Log("after tv again + bed (expect money 300, no bed)");
+                    // Select the sofa and press Sell once: the button should ask "Sure?" and not sell yet.
+                    var shop = typeof(GigComputerUI).GetField("m_Shop", BindingFlags.Instance | BindingFlags.NonPublic)
+                        ?.GetValue(GigComputerUI.Instance);
+                    typeof(FlatShopPage).GetMethod("Select", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(shop, new object[] { U("comfy-couch") });
+                    typeof(FlatShopPage).GetMethod("OnButton", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(shop, null);
                     ScreenCapture.CaptureScreenshot("Temp/shop-after.png");
+                    crew.RequestSell(U("tv"));  // back for $110
+                    crew.RequestSell(U("bed")); // not owned: nothing happens
                     Next(6);
                     break;
                 case 6 when T > 9:
+                    Log("sold tv, tried selling bed (expect money 410, owned comfy-couch)");
                     GigComputerUI.Instance.Close();
                     Place(new Vector3(0.8f, 0.05f, 1.6f), 225f, 12f); // looking at the lounge
                     Next(7);
