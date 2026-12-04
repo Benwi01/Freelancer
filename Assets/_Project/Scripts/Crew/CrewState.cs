@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Freelancer
 {
     /// <summary>
-    /// The crew's shared progress for this session: money, rent and best stars per gig.
+    /// The crew's shared progress for this session: money, rent, best stars per gig and flat upgrades.
     /// Spawned once by the host when the session starts and kept across scene loads.
     /// The host loads it from <see cref="CrewSave"/> and writes it back after every gig;
     /// everyone else just reads the synced values.
@@ -23,6 +23,7 @@ namespace Freelancer
         readonly NetworkVariable<int> m_NoticeAmount = new(0);
         readonly NetworkVariable<int> m_NoticeId = new(0);
         readonly NetworkVariable<bool> m_LastGigWasRentDay = new(false);
+        readonly NetworkVariable<int> m_Upgrades = new(0); // one bit per FlatUpgradeCatalog entry
         NetworkList<GigRecord> m_Best;
 
         CrewSave m_Save;
@@ -57,12 +58,14 @@ namespace Freelancer
 
             m_Save = CrewSave.Load();
             if (m_Save.rentWeek < 1) m_Save.rentWeek = 1;
+            m_Save.upgrades ??= new();
             m_Money.Value = m_Save.money;
             m_TotalEarned.Value = m_Save.totalEarned;
             m_Best.Clear();
             foreach (var e in m_Save.best)
                 m_Best.Add(new GigRecord { GigId = e.gigId, Stars = (byte)e.stars });
             SyncRent();
+            SyncUpgrades();
 
             // First time (or an old save): the landlord says hello.
             if (!m_Save.rentIntroShown)
@@ -179,6 +182,57 @@ namespace Freelancer
                 return;
             }
             m_Best.Add(new GigRecord { GigId = gigId, Stars = (byte)stars });
+        }
+
+        // ---------- Flat upgrades ----------
+
+        /// <summary>The crew owns this flat upgrade. Any machine.</summary>
+        public bool Owns(FlatUpgrade upgrade)
+        {
+            int i = FlatUpgradeCatalog.IndexOf(upgrade.Id);
+            return i >= 0 && (m_Upgrades.Value & (1 << i)) != 0;
+        }
+
+        /// <summary>Any machine: ask the host to buy a flat upgrade out of crew funds.</summary>
+        public void RequestBuy(FlatUpgrade upgrade)
+        {
+            int i = FlatUpgradeCatalog.IndexOf(upgrade.Id);
+            if (i >= 0) BuyUpgradeRpc(i);
+        }
+
+        [Rpc(SendTo.Server)]
+        void BuyUpgradeRpc(int index) => Buy(index);
+
+        /// <summary>Server: buy an upgrade if the crew can afford it and doesn't have it yet.</summary>
+        public bool Buy(int index)
+        {
+            if (!IsServer || index < 0 || index >= FlatUpgradeCatalog.All.Length) return false;
+            var upgrade = FlatUpgradeCatalog.All[index];
+            if (m_Save.upgrades.Contains(upgrade.Id) || !TrySpend(upgrade.Price)) return false;
+            m_Save.upgrades.Add(upgrade.Id);
+            SyncUpgrades();
+            m_Save.Save();
+            Debug.Log($"[Freelancer] Crew bought {upgrade.Title} for ${upgrade.Price}.");
+            return true;
+        }
+
+        void SyncUpgrades()
+        {
+            int bits = 0;
+            foreach (var id in m_Save.upgrades)
+            {
+                int i = FlatUpgradeCatalog.IndexOf(id);
+                if (i >= 0) bits |= 1 << i;
+            }
+            m_Upgrades.Value = bits;
+        }
+
+        /// <summary>Server, dev only: take back every upgrade (for tests).</summary>
+        public void DevClearUpgrades()
+        {
+            if (!IsServer) return;
+            m_Save.upgrades.Clear();
+            SyncUpgrades();
         }
 
         /// <summary>Server: pay for something out of crew funds (casino chips...). False if the crew can't afford it.</summary>

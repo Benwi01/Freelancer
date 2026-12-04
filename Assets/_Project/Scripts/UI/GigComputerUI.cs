@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace Freelancer
 {
     /// <summary>
-    /// The GigGrabber app on the apartment computer: a list of gigs and their details.
-    /// Anyone can browse; only the host can accept, which takes the whole crew to the gig.
+    /// The GigGrabber app on the apartment computer. Two tabs: the gig list (anyone can browse;
+    /// only the host can accept, which takes the whole crew to the gig) and the flat shop
+    /// (<see cref="FlatShopPage"/>), where the crew spends its money on upgrades for the flat.
     /// </summary>
     [DefaultExecutionOrder(-50)] // handle Esc before SessionHud does
     public class GigComputerUI : MonoBehaviour
@@ -22,12 +23,15 @@ namespace Freelancer
 
         static readonly Color Orange = new(1f, 0.54f, 0.17f);
         static readonly Color Paper = new(0.97f, 0.95f, 0.91f);
-        static readonly Color Card = Color.white;
-        static readonly Color Ink = new(0.16f, 0.16f, 0.22f);
-        static readonly Color Muted = new(0.45f, 0.45f, 0.5f);
-        static readonly Color Selected = new(1f, 0.88f, 0.74f);
+        internal static readonly Color Card = Color.white;
+        internal static readonly Color Ink = new(0.16f, 0.16f, 0.22f);
+        internal static readonly Color Muted = new(0.45f, 0.45f, 0.5f);
+        internal static readonly Color Selected = new(1f, 0.88f, 0.74f);
 
-        GameObject m_Root;
+        GameObject m_Root, m_GigsPage;
+        FlatShopPage m_Shop;
+        Button m_GigsTab, m_ShopTab;
+        bool m_ShopShowing;
         GigDefinition m_Selected;
         Image[] m_CardImages;
         Text m_Title, m_Client, m_Tag, m_Stats, m_Description, m_Crew, m_HostOnly, m_Wallet, m_BestLabel;
@@ -59,7 +63,21 @@ namespace Freelancer
             CursorLock.ScreenWantsCursor = true;
             CursorLock.Refresh();
             Select(m_Selected ?? GigCatalog.All[0]);
+            ShowShop(m_ShopShowing);
         }
+
+        void ShowShop(bool shop)
+        {
+            m_ShopShowing = shop;
+            m_GigsPage.SetActive(!shop);
+            m_Shop.Root.SetActive(shop);
+            StyleTab(m_GigsTab, !shop);
+            StyleTab(m_ShopTab, shop);
+            if (shop) m_Shop.Refresh();
+        }
+
+        static void StyleTab(Button tab, bool active) =>
+            UiFactory.Solid(tab, active ? Paper : new Color(1f, 1f, 1f, 0.22f), active ? Orange : Color.white);
 
         public void Close()
         {
@@ -79,6 +97,7 @@ namespace Freelancer
                 return;
             }
             RefreshCrew();
+            if (m_ShopShowing) m_Shop.Refresh();
         }
 
         // ---------- Layout ----------
@@ -104,20 +123,32 @@ namespace Freelancer
             m_Wallet = UiFactory.CreateText("Wallet", bar.transform, "", 24, TextAnchor.MiddleLeft);
             m_Wallet.fontStyle = FontStyle.Bold;
             UiFactory.Place(m_Wallet.rectTransform, new Vector2(0f, 0.5f), new Vector2(420, 76), new Vector2(330, 0));
-            var tagline = UiFactory.CreateText("Tagline", bar.transform, "Be your own boss.*", 24, TextAnchor.MiddleRight);
-            tagline.color = new Color(1f, 1f, 1f, 0.85f);
-            UiFactory.Place(tagline.rectTransform, new Vector2(1f, 0.5f), new Vector2(500, 40), new Vector2(-110, 0));
+            // Tabs
+            m_GigsTab = UiFactory.CreateButton("GigsTab", bar.transform, "Gigs", () => ShowShop(false));
+            UiFactory.Place((RectTransform)m_GigsTab.transform, new Vector2(1f, 0.5f), new Vector2(150, 56), new Vector2(-282, 0));
+            m_ShopTab = UiFactory.CreateButton("ShopTab", bar.transform, "Flat shop", () => ShowShop(true));
+            UiFactory.Place((RectTransform)m_ShopTab.transform, new Vector2(1f, 0.5f), new Vector2(170, 56), new Vector2(-100, 0));
+            foreach (var tab in new[] { m_GigsTab, m_ShopTab })
+            {
+                var label = tab.GetComponentInChildren<Text>();
+                label.fontSize = 26;
+                label.fontStyle = FontStyle.Bold;
+            }
             var close = UiFactory.CreateButton("Close", bar.transform, "X", Close);
             close.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.9f);
             UiFactory.Place((RectTransform)close.transform, new Vector2(1f, 0.5f), new Vector2(64, 56), new Vector2(-18, 0));
 
-            // Gig list
-            var listHeader = UiFactory.CreateText("ListHeader", window.transform, "AVAILABLE GIGS", 24, TextAnchor.MiddleLeft);
+            // Gigs tab
+            var gigsPage = UiFactory.CreateRect("GigsPage", window.transform);
+            UiFactory.Stretch(gigsPage);
+            m_GigsPage = gigsPage.gameObject;
+
+            var listHeader = UiFactory.CreateText("ListHeader", gigsPage, "AVAILABLE GIGS", 24, TextAnchor.MiddleLeft);
             listHeader.color = Muted;
             listHeader.fontStyle = FontStyle.Bold;
             UiFactory.Place(listHeader.rectTransform, new Vector2(0f, 1f), new Vector2(400, 40), new Vector2(32, -104));
 
-            var list = UiFactory.CreateColumn("List", window.transform, 14);
+            var list = UiFactory.CreateColumn("List", gigsPage, 14);
             list.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
             UiFactory.Place(list, new Vector2(0f, 1f), new Vector2(400, 560), new Vector2(32, -150));
 
@@ -138,13 +169,13 @@ namespace Freelancer
             soon.interactable = false;
             soon.GetComponentInChildren<Text>().color = Muted;
 
-            var fine = UiFactory.CreateText("FinePrint", window.transform,
+            var fine = UiFactory.CreateText("FinePrint", gigsPage,
                 "*GigGrabber is not your employer. GigGrabber is not responsible for cakes.", 16, TextAnchor.LowerLeft);
             fine.color = Muted;
             UiFactory.Place(fine.rectTransform, new Vector2(0f, 0f), new Vector2(420, 50), new Vector2(32, 22));
 
             // Details
-            var details = UiFactory.CreatePanel("Details", window.transform, Card);
+            var details = UiFactory.CreatePanel("Details", gigsPage, Card);
             UiFactory.Place(details.rectTransform, new Vector2(1f, 1f), new Vector2(760, 630), new Vector2(-32, -104));
 
             m_Title = DetailText("Title", details.transform, 42, new Vector2(700, 60), new Vector2(30, -24));
@@ -186,6 +217,10 @@ namespace Freelancer
                 "Only the host can accept gigs.\nGo nag them.", 24, TextAnchor.MiddleRight);
             m_HostOnly.color = Muted;
             UiFactory.Place(m_HostOnly.rectTransform, new Vector2(1f, 0f), new Vector2(420, 84), new Vector2(-30, 26));
+
+            // Flat shop tab
+            m_Shop = new FlatShopPage(window.transform);
+            ShowShop(false);
         }
 
         static Text DetailText(string name, Transform parent, int size, Vector2 boxSize, Vector2 offset)
@@ -196,13 +231,13 @@ namespace Freelancer
             return t;
         }
 
-        static void StyleCard(Button card, Color color)
+        internal static void StyleCard(Button card, Color color, float height = 104, int fontSize = 28)
         {
             card.GetComponent<Image>().color = color;
-            UiFactory.SetPreferredHeight(card, 104);
+            UiFactory.SetPreferredHeight(card, height);
             var label = card.GetComponentInChildren<Text>();
             label.alignment = TextAnchor.MiddleLeft;
-            label.fontSize = 28;
+            label.fontSize = fontSize;
             label.color = Ink;
             label.rectTransform.offsetMin = new Vector2(22, 0);
             label.rectTransform.offsetMax = new Vector2(-16, 0);

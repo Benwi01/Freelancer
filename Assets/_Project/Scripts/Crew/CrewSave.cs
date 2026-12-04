@@ -7,7 +7,7 @@ namespace Freelancer
 {
     /// <summary>
     /// The crew's progress, saved as JSON on the host's PC (the host "owns" the crew save):
-    /// money, lifetime earnings and the best star rating on each gig.
+    /// money, lifetime earnings, rent, the best star rating on each gig and the flat upgrades bought.
     /// </summary>
     [Serializable]
     public class CrewSave
@@ -24,6 +24,10 @@ namespace Freelancer
         public int rentStrikes;   // 1 = already warned
         public int evictions;
         public bool rentIntroShown;
+
+        // Flat upgrades bought on GigGrabber (FlatUpgrade ids). Kept even through an eviction:
+        // the crew takes its stuff along.
+        public List<string> upgrades = new();
 
         [Serializable]
         public class BestEntry

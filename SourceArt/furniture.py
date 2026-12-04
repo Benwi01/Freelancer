@@ -25,6 +25,11 @@ COLOURS = {
     "ClothGreen": (0.38, 0.69, 0.31), "Sole": (0.95, 0.95, 0.93), "CanRed": (0.85, 0.25, 0.23),
     "ConeOrange": (1.0, 0.45, 0.1), "Cork": (0.76, 0.58, 0.38), "NoteYellow": (0.98, 0.88, 0.35),
     "NoteBlue": (0.6, 0.8, 0.95), "PinRed": (0.85, 0.2, 0.2), "Terracotta": (0.77, 0.42, 0.27), "Soil": (0.24, 0.16, 0.11), "DeadLeaf": (0.61, 0.48, 0.24),
+    "Velvet": (0.15, 0.42, 0.4), "VelvetLight": (0.22, 0.52, 0.49), "Mustard": (0.93, 0.7, 0.2),
+    "Leaf": (0.25, 0.58, 0.27), "LeafDark": (0.16, 0.42, 0.2), "Water": (0.45, 0.78, 0.92),
+    "Gravel": (0.85, 0.78, 0.62), "FishOrange": (1.0, 0.5, 0.12), "Neon": (1.0, 0.3, 0.7),
+    "NeonYellow": (1.0, 0.85, 0.3), "TvScreen": (0.3, 0.55, 0.95), "Duvet": (0.96, 0.88, 0.72),
+    "Brass": (0.8, 0.64, 0.3),
 }
 
 def material(name):
@@ -507,9 +512,132 @@ def football():
     return p
 
 
+# ---------- Flat upgrades (bought on GigGrabber) ----------
+
+def comfy_couch():
+    p = Piece("ComfyCouch")                         # replaces Couch: same 2.3 x 0.9 footprint
+    p.box("Velvet", (0, 0.02, 0.25), (2.26, 0.86, 0.22), r=0.05, seg=3)         # base, 0.14..0.36
+    for x in (-1.0, 1.0):
+        for y in (-0.33, 0.35):
+            p.cyl("Brass", (x, y, 0), 0.022, 0.14, segs=10, r2=0.03)
+    for s in (-1, 1):                               # rolled arms
+        p.box("Velvet", (s * 1.03, 0.02, 0.42), (0.2, 0.86, 0.36), r=0.06, seg=3)
+        p.cyl("Velvet", (s * 1.03, -0.42, 0.62), 0.12, 0.88, segs=14, axis=(0, 1, 0))
+    p.box("Velvet", (0, -0.35, 0.6), (2.0, 0.18, 0.56), r=0.07, seg=3)          # back up to 0.88
+    for i in range(3):                              # three plump seat and back cushions
+        x = (i - 1) * 0.64
+        p.box("VelvetLight", (x, 0.07, 0.43), (0.62, 0.72, 0.15), r=0.06, seg=3)
+        p.box("VelvetLight", (x, -0.2, 0.68), (0.6, 0.16, 0.38), r=0.07, seg=3, rot=Rx(-12))
+    p.box("Mustard", (-0.72, -0.08, 0.6), (0.36, 0.12, 0.34), r=0.07, seg=3, rot=Rx(-18) @ Rz(12))   # throw pillows
+    p.box("ClothPink", (0.74, -0.08, 0.6), (0.34, 0.12, 0.32), r=0.07, seg=3, rot=Rx(-18) @ Rz(-10))
+    return p
+
+def bed():
+    p = Piece("Bed")                                # replaces Mattress: 1.5 x 2.1, head at -y
+    p.box("WoodLight", (0, 0.02, 0.2), (1.5, 2.08, 0.2), r=0.025, seg=2)       # frame, 0.1..0.3
+    for x in (-0.7, 0.7):
+        for y in (-0.98, 1.02):
+            p.box("WoodLight", (x, y, 0.06), (0.07, 0.07, 0.12), r=0.01)
+    p.box("WoodLight", (0, -1.02, 0.55), (1.56, 0.07, 1.1), r=0.03, seg=2)      # headboard
+    p.box("Wood", (0, -0.99, 0.82), (1.36, 0.02, 0.42), r=0.02, seg=2)         # its inset panel
+    p.box("Mattress", (0, 0.02, 0.39), (1.4, 1.98, 0.2), r=0.05, seg=2)        # top at 0.49
+    for x in (-0.36, 0.36):
+        p.box("ClothWhite", (x, -0.78, 0.55), (0.6, 0.34, 0.13), r=0.06, seg=3, rot=Rz(x * 8))
+    p.box("Duvet", (0, 0.38, 0.52), (1.5, 1.26, 0.08), r=0.035, seg=2)         # duvet, folded back
+    p.box("Duvet", (0, -0.24, 0.56), (1.48, 0.12, 0.09), r=0.04, seg=2)        # the fold
+    p.box("Blanket", (0, 0.86, 0.565), (1.52, 0.3, 0.012), r=0.004)            # throw across the foot
+    return p
+
+def live_plant():
+    p = Piece("LivePlant")                          # replaces DeadPlant: same pot
+    p.cyl("Terracotta", (0, 0, 0), 0.13, 0.32, segs=12, r2=0.17)
+    p.cyl("Terracotta", (0, 0, 0.3), 0.19, 0.06, segs=12)
+    p.cyl("Soil", (0, 0, 0.33), 0.16, 0.02, segs=12)
+    for i in range(9):                              # big leaves on arching stems
+        ang = i * 40 + (i % 2) * 15
+        d = Vector((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0))
+        top = 0.75 + (i % 3) * 0.17
+        reach = 0.22 + (i % 4) * 0.05
+        stem = [Vector((0, 0, 0.34)), d * reach * 0.3 + Vector((0, 0, top * 0.75)), d * reach * 0.8 + Vector((0, 0, top))]
+        p.tube("LeafDark", stem, [0.012, 0.01, 0.008], segs=5)
+        tip = d * (reach + 0.3) + Vector((0, 0, top - 0.12))
+        leaf = [stem[-1], stem[-1].lerp(tip, 0.35) + Vector((0, 0, 0.04)), stem[-1].lerp(tip, 0.75), tip]
+        p.tube("Leaf" if i % 2 else "LeafDark", leaf, [0.03, 0.12, 0.1, 0.01], segs=8, flat=0.12)
+    return p
+
+def tv():
+    p = Piece("TV")                                 # media unit with a big telly on it
+    p.box("Wood", (0, 0, 0.24), (1.5, 0.42, 0.4), r=0.02, seg=2)               # 0.04..0.44
+    for x in (-0.66, 0.66):
+        for y in (-0.16, 0.16):
+            p.cyl("Dark", (x, y, 0), 0.02, 0.04, segs=8)
+    p.box("Dark", (0, 0.2, 0.24), (1.36, 0.02, 0.26), r=0.01)                  # open shelf, front
+    p.box("White", (-0.32, 0.12, 0.17), (0.36, 0.22, 0.07), r=0.012)          # games console
+    p.box("Dark", (0.34, 0.1, 0.15), (0.4, 0.24, 0.04), r=0.01)               # a stack of games
+    p.box("CanRed", (0.34, 0.1, 0.19), (0.38, 0.22, 0.04), r=0.01, rot=Rz(4))
+    p.box("Dark", (0, -0.02, 0.46), (0.36, 0.22, 0.03), r=0.01)               # TV foot
+    p.box("Dark", (0, -0.04, 0.6), (0.08, 0.04, 0.26), r=0.01)
+    p.box("Dark", (0, -0.02, 1.0), (1.32, 0.06, 0.78), r=0.02, seg=2)         # TV, 0.61..1.39
+    before = set(p.bm.faces)                        # screen: a single quad facing +y, kept as made
+    p.quad("TvScreen", [(-0.62, 0.0105, 0.65), (-0.62, 0.0105, 1.35), (0.62, 0.0105, 1.35), (0.62, 0.0105, 0.65)])
+    p.inside |= set(p.bm.faces) - before
+    p.box("Dark", (0.5, 0.15, 0.465), (0.14, 0.08, 0.035), r=0.012, rot=Rz(20))  # controller
+    return p
+
+def fish_tank():
+    p = Piece("FishTank")                           # 1.0 x 0.42 stand and tank; water is see-through
+    p.box("Dark", (0, 0, 0.36), (1.0, 0.42, 0.72), r=0.02, seg=2)             # stand, top at 0.72
+    p.box("Metal", (0, 0.212, 0.36), (0.9, 0.006, 0.6), r=0.004)              # cabinet door
+    p.box("Gravel", (0, 0, 0.75), (0.94, 0.36, 0.06))                         # gravel bed
+    p.box("Water", (0, 0, 1.0), (0.94, 0.36, 0.44))                           # water, up to 1.22
+    for x in (-0.48, 0.48):                         # dark frame edges
+        for y in (-0.19, 0.19):
+            p.box("Dark", (x, y, 0.99), (0.025, 0.025, 0.54))
+    for z in (0.725, 1.255):
+        for y in (-0.19, 0.19):
+            p.box("Dark", (0, y, z), (0.985, 0.025, 0.025))
+    p.box("Dark", (0, 0, 1.28), (1.0, 0.42, 0.04), r=0.01)                    # lid
+    for i, (x, h) in enumerate(((-0.35, 0.3), (-0.25, 0.22), (0.3, 0.34), (0.38, 0.24), (0.05, 0.16))):
+        p.tube("Leaf", [(x, -0.08 + i * 0.03, 0.78), (x + 0.03, -0.06, 0.78 + h * 0.5), (x - 0.02, -0.05, 0.78 + h)],
+               [0.02, 0.016, 0.006], segs=5, flat=0.4)
+    p.ball("Metal", (0.15, 0.04, 0.8), 0.07, scale=(1.3, 1, 0.8))             # rocks
+    p.ball("Metal", (-0.05, 0.08, 0.79), 0.05, scale=(1.2, 1, 0.7))
+    p.box("Terracotta", (-0.2, 0.05, 0.84), (0.12, 0.12, 0.14))               # tiny castle
+    for x in (-0.24, -0.16):
+        p.box("Terracotta", (x, 0.05, 0.93), (0.035, 0.12, 0.04))
+    return p
+
+def fish():
+    p = Piece("Fish")                               # origin at its middle, swimming along +y
+    p.ball("FishOrange", (0, 0, 0), 0.03, scale=(0.55, 1.2, 0.9))
+    p.box("FishOrange", (0, -0.05, 0), (0.006, 0.03, 0.045), rot=Rx(0))        # tail
+    p.ball("Dark", (0.014, 0.018, 0.008), 0.006)
+    p.ball("Dark", (-0.014, 0.018, 0.008), 0.006)
+    return p
+
+def neon_sign():
+    p = Piece("NeonSign")                           # wall piece: back on the wall, origin at the bottom
+    p.box("Dark", (0, -0.01, 0.32), (0.66, 0.02, 0.64), r=0.03, seg=2)        # board, standing off the wall
+    for x in (-0.25, 0.25):
+        for z in (0.07, 0.57):
+            p.cyl("Chrome", (x, -0.02, z), 0.012, 0.03, segs=8, axis=(0, 1, 0))
+    y = 0.025                                       # a pizza slice in pink neon, pepperoni in yellow
+    tip, l, r = Vector((0, y, 0.1)), Vector((-0.24, y, 0.5)), Vector((0.24, y, 0.5))
+    crust = [l + Vector((0.0, 0, 0.0)), Vector((-0.12, y, 0.56)), Vector((0.12, y, 0.56)), r]
+    p.tube("Neon", [tip, l], [0.012, 0.012], segs=6)
+    p.tube("Neon", [tip, r], [0.012, 0.012], segs=6)
+    p.tube("Neon", crust, [0.013] * 4, segs=6)
+    for cx, cz in ((-0.07, 0.4), (0.08, 0.36), (0.0, 0.24)):
+        ring = [Vector((cx + 0.045 * math.cos(t), y, cz + 0.045 * math.sin(t))) for t in
+                [2 * math.pi * k / 10 for k in range(11)]]
+        p.tube("NeonYellow", ring, [0.009] * 11, segs=5)
+    return p
+
+
 builders = [desk, monitor, keyboard, mouse, mug, desk_lamp, office_chair, couch, coffee_table,
             kitchen_counter, kitchen_wall_unit, microwave, fridge, mattress, floor_lamp, dead_plant, pendant_lamp,
-            rug, pizza_box, pizza_stack, can, sneaker, laundry_pile, wall_clock, corkboard, traffic_cone, football]
+            rug, pizza_box, pizza_stack, can, sneaker, laundry_pile, wall_clock, corkboard, traffic_cone, football,
+            comfy_couch, bed, live_plant, tv, fish_tank, fish, neon_sign]
 for i, b in enumerate(builders):
     put(b(), (i % 6) * 3.0, -(i // 6) * 3.0)
 RESULT = {"made": made}

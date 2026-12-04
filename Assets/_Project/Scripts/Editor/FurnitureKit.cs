@@ -8,7 +8,8 @@ namespace Freelancer.EditorTools
     /// SourceArt/furniture.py into SourceArt/Furniture.blend): desk, monitor, keyboard, mouse, mug,
     /// desk lamp, office chair, couch, coffee table, kitchen counter (with sink), wall cupboards,
     /// microwave, fridge, mattress, floor lamp, the dead plant and the ceiling pendant; and the clutter:
-    /// rug, pizza boxes, cans, sneakers, laundry pile, wall clock, corkboard, traffic cone and football.
+    /// rug, pizza boxes, cans, sneakers, laundry pile, wall clock, corkboard, traffic cone and football;
+    /// and the flat upgrades sold on GigGrabber: comfy couch, bed, live plant, TV, fish tank (and fish), neon sign.
     ///
     /// Every piece faces +Z with its origin in the middle of its footprint, on the floor (or the
     /// surface it stands on), so <see cref="Place"/> only needs a spot and a yaw.
@@ -77,6 +78,20 @@ namespace Freelancer.EditorTools
                          ("NoteYellow", SetupUtil.Mat("StickyNote", Palette.StickyNote)),
                          ("NoteBlue", SetupUtil.Mat("NoteBlue", new Color(0.6f, 0.8f, 0.95f))),
                          ("PinRed", SetupUtil.Mat("Hydrant", Palette.Hydrant)),
+                         // Flat upgrades
+                         ("Velvet", SetupUtil.Mat("Velvet", new Color(0.15f, 0.42f, 0.4f))),
+                         ("VelvetLight", SetupUtil.Mat("VelvetLight", new Color(0.22f, 0.52f, 0.49f))),
+                         ("Mustard", SetupUtil.Mat("Mustard", new Color(0.93f, 0.7f, 0.2f))),
+                         ("Leaf", SetupUtil.Mat("ClothGreen", Palette.Leaf)),
+                         ("LeafDark", SetupUtil.Mat("LeafDark", new Color(0.16f, 0.42f, 0.2f))),
+                         ("Water", SetupUtil.Transparent("TankWater", new Color(0.45f, 0.78f, 0.92f, 0.35f), 0.3f)),
+                         ("Gravel", SetupUtil.Mat("Gravel", new Color(0.85f, 0.78f, 0.62f))),
+                         ("FishOrange", SetupUtil.Mat("FishOrange", new Color(1f, 0.5f, 0.12f), 0.5f)),
+                         ("Neon", SetupUtil.Emissive("NeonPink", new Color(1f, 0.3f, 0.7f), 2.2f)),
+                         ("NeonYellow", SetupUtil.Emissive("NeonYellow", new Color(1f, 0.85f, 0.3f), 2f)),
+                         ("TvScreen", SetupUtil.Emissive("TvScreen", new Color(0.16f, 0.32f, 0.62f), 0.55f)),
+                         ("Duvet", SetupUtil.Mat("Duvet", new Color(0.96f, 0.88f, 0.72f))),
+                         ("Brass", SetupUtil.Mat("Brass", new Color(0.8f, 0.64f, 0.3f), 0.6f)),
                      })
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_Fur_" + name), mat);
             importer.SaveAndReimport();

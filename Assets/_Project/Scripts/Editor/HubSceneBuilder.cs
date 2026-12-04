@@ -37,9 +37,9 @@ namespace Freelancer.EditorTools
             BuildComputerCorner();
             BuildLounge();
             BuildKitchenette();
-            BuildBedCorner();
             BuildWallDecor();
             BuildClutter();
+            BuildFlatUpgrades();
             BuildLights();
             PlaceGameplay();
             BuildTown();
@@ -198,7 +198,7 @@ namespace Freelancer.EditorTools
         static void BuildLounge()
         {
             var g = Group("Lounge");
-            FurnitureKit.Place(g, "Couch", new Vector3(-2f, 0f, -3.5f), 0f);
+            // (The couch itself is a flat upgrade slot: see BuildFlatUpgrades.)
             var t = new Vector3(-2f, 0f, -2.2f);
             FurnitureKit.Place(g, "CoffeeTable", t, 0f);
             // Tonight's dinner, and the evidence.
@@ -221,15 +221,6 @@ namespace Freelancer.EditorTools
             FurnitureKit.Place(g, "Fridge", new Vector3(4.62f, 0f, 0.25f), -90f);   // door at x 4.27
             Box("StickyNote", g, new Vector3(4.262f, 1.55f, 0.15f), new Vector3(0.006f, 0.22f, 0.22f), M("StickyNote", Palette.StickyNote));
             Label("RENT DUE\nFRIDAY!!", g, new Vector3(4.257f, 1.55f, 0.15f), Quaternion.Euler(0f, 90f, 0f), 0.028f, Palette.Trim);
-        }
-
-        // ---------- Mattress corner ----------
-
-        static void BuildBedCorner()
-        {
-            var g = Group("BedCorner");
-            FurnitureKit.Place(g, "Mattress", new Vector3(-4.15f, 0f, 1.6f), 0f);   // pillow end at -z
-            FurnitureKit.Place(g, "DeadPlant", new Vector3(-4.5f, 0f, -3.5f), 30f);  // a plant that has given up
         }
 
         // ---------- Clutter ----------

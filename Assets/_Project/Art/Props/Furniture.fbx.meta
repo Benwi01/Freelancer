@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_Brass
+    second: {fileID: 2100000, guid: 704c51cc9ea726247bdd376d9b4ebc8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Bulb
     second: {fileID: 2100000, guid: b449ceb4f8e7ea9419fd987a79a86d32, type: 2}
   - first:
@@ -102,13 +107,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_Duvet
+    second: {fileID: 2100000, guid: 6f5e393d2a256bf49a2e2861b9c6f5a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Fabric
     second: {fileID: 2100000, guid: a5382db1d8073e14d83d446ecff8ee18, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_FishOrange
+    second: {fileID: 2100000, guid: a035648d29fd2d04b9ff9a0b8242367e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Glass
     second: {fileID: 2100000, guid: dd65ff0b42d71c047a6ceaa9060f3038, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Gravel
+    second: {fileID: 2100000, guid: 7f810daf66f535c40bd7fd17749d9932, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -122,6 +142,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Fur_Leaf
+    second: {fileID: 2100000, guid: f8747c856f523924eaa5e119041797ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_LeafDark
+    second: {fileID: 2100000, guid: 3a5426fcded37b54ebfa94f706fba45e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur_Mattress
     second: {fileID: 2100000, guid: 3206e31bbc4047142a73216d3398a270, type: 2}
   - first:
@@ -129,6 +159,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fur_Metal
     second: {fileID: 2100000, guid: 6c405cdab399cf842be04407406a31d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Mustard
+    second: {fileID: 2100000, guid: 1d5fa89c957dccb47a68a37af55f8861, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Neon
+    second: {fileID: 2100000, guid: 5aead64410704954dbca97b7fd8dab97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_NeonYellow
+    second: {fileID: 2100000, guid: 9fe7c73971814a34f97d9b6ee6cde416, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -194,6 +239,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fur_Terracotta
     second: {fileID: 2100000, guid: 226ae8596222b114e99a9d7d16a2e5fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_TvScreen
+    second: {fileID: 2100000, guid: caa8ee376924c834480a866ef5bd33f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Velvet
+    second: {fileID: 2100000, guid: e47f8b1e294c9be45b34be3fcacbff71, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_VelvetLight
+    second: {fileID: 2100000, guid: b057f3bb74270744bb9c78677bc44543, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fur_Water
+    second: {fileID: 2100000, guid: 11ae9a383d6e09e4e947c670afbb3285, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
